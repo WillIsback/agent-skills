@@ -13,6 +13,7 @@ utilisables avec Claude Code, opencode et tout agent compatible.
 | [`oc-oral-blanc`](skills/oc-oral-blanc/SKILL.md) | Oral blanc de soutenance : l'agent joue l'évaluateur, pose des questions ancrées dans le code et les décisions du projet, évalue sans complaisance, bascule en mode apprentissage (explications, exercices) et valide la porte de fusion (`oc-gate`) seulement quand tout est maîtrisé. |
 | [`beta-metrics`](skills/beta-metrics/SKILL.md) | Cadrage d'une bêta de test centrée sur la promesse de valeur : reformuler la promesse en une phrase falsifiable, séparer l'éprouvé du jamais vérifié, trouver LA métrique (comportement observable mesuré avant l'intervention, rapporté à un volume) en écartant les fausses métriques, mesure avant/après avec groupe de comparaison au même seuil, export anonyme sans aucun contenu (vie privée par conception, test de garde) et outil d'agrégation, page de transparence pour décideur et testeur, engagement à publier un résultat décevant. S'appuie sur `semver-batch-workflow` et `agent-team`. |
 | [`product-roadmap`](skills/product-roadmap/SKILL.md) | Roadmap annuelle d'un produit pilotée par sa valeur : état des lieux depuis les dépôts, une métrique de valeur comparée à des témoins et des objectifs chiffrés à valider, cinq thèmes, volet de valeur détaillé par composant, epics du propriétaire, cadence de release de 5 à 10 jours et maîtrise de la taille du code (CodeGraph, budget de lignes), plan de versions patch / minor / major avec jalons, questions avant de figer. Livrable principal : une timeline interactive (gabarit fourni). S'appuie sur `beta-metrics` et `semver-batch-workflow`. |
+| [`codebase-reduction`](skills/codebase-reduction/SKILL.md) | Chantier de réduction de codebase : mesure des lignes par zone, code mort, deprecated ou appelé seulement par les tests (CodeGraph, knip, compilateur Rust), tri des faux positifs connus, user stories chiffrées à comportement inchangé ; mode dry (rapport seul) ou réel (dans le lot). S'appuie sur `semver-batch-workflow` (§4 ter). |
 
 ## Démarrer un nouveau projet
 
@@ -34,7 +35,7 @@ npx skills add WillIsback/agent-skills
 
 ### Claude Code (marketplace de plugins)
 
-Les huit skills sont regroupés dans un plugin unique `willisback-skills` : une seule
+Les neuf skills sont regroupés dans un plugin unique `willisback-skills` : une seule
 installation les embarque tous (ils restent chargés à la demande, selon leur description).
 
 ```text
