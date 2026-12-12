@@ -8,7 +8,8 @@ description: Chantier de réduction de codebase de William (WillIsback) — cont
 Méthode de William Derue (GitHub : WillIsback) pour garder une codebase claire et compacte
 alors que le développement agentique ajoute du code à chaque lot. Elle se branche sur
 `semver-batch-workflow` (§4 ter : un ménage avant chaque minor ou major) et livre par lots.
-Référence d'implémentation : Grammaria, lot v0.7.0 (issue #77, PR #78).
+Indépendante du projet ; les outils ci-dessous couvrent TypeScript/JavaScript et Rust, à
+remplacer par leurs équivalents pour un autre langage (ex. `vulture` en Python).
 
 Deux modes :
 
@@ -32,7 +33,7 @@ L'index `.codegraph/` reste local (il s'ignore lui-même) ; le supprimer après 
 
 - Lire les issues de ménage ouvertes et récentes, et leurs sections « Écarté » ou « Laissé à
   la décision du propriétaire » : ne rien reproposer de ce qui y figure sans fait nouveau.
-- Scanner la **branche de lot la plus avancée** (ex. `feat/0.7.0`), pas `main` : les lots en
+- Scanner la **branche de lot la plus avancée** (ex. `feat/X.Y.0`), pas `main` : les lots en
   cours ont souvent déjà retiré une partie des candidats.
 
 ## 1. Mesurer
@@ -65,13 +66,13 @@ ex. un script ponctuel dont le résultat est archivé).
 Faux positifs connus, à écarter d'office :
 
 - constructeurs, implémentations de traits Rust (`eq`, `deref`, `write_*`) ;
-- méthodes appelées via une interface ou un type de dépendances (ex. `journal.trend` par `api/deps.ts`) ;
+- méthodes appelées via une interface ou un type de dépendances (l'index ne suit pas l'appel jusqu'à l'implémentation) ;
 - méthodes d'objets littéraux appelées dynamiquement ;
-- commandes Tauri enregistrées par macro (`generate_handler!`) ;
+- fonctions enregistrées par une macro ou un décorateur (commandes, routes, handlers) ;
 - constantes de haut niveau d'un script, employées hors fonction ;
-- points d'entrée de framework (`getStaticPaths` d'Astro, `ImportMeta` de Vite) ;
-- pour knip : outils lancés par un wrapper (`vitest` via `vp`) et sous-projets qui ont leur
-  propre `package.json` (`docs/`). Les déclarer dans `knip.json` plutôt que de les retrier.
+- points d'entrée de framework appelés par convention de nom, et déclarations globales de types ;
+- pour knip : outils lancés par un wrapper plutôt que par un script de `package.json`, et
+  sous-projets qui ont leur propre `package.json`. Les déclarer dans `knip.json` plutôt que de les retrier.
 
 Les types exportés inutilisés se gardent en général : ils documentent les signatures exportées.
 
@@ -94,7 +95,7 @@ bump correspondant (minor en 0.x, sinon major).
 
 Une sous-branche du lot par story (`<type>/<version>-<tâche>`), puis les vérifications du
 dépôt (formatage, lint, typage, tests complets une fois avant le commit). Construire d'abord
-ce dont les tests ont besoin (ex. le moteur de Grammaria, `scripts/moteur/construire.sh`),
+ce dont les tests ont besoin (binaire, données ou service lancés par les tests),
 sinon des échecs sans rapport masquent le résultat. Mettre à jour la documentation qui cite
 le code retiré.
 

@@ -13,7 +13,7 @@ Rien n'est modifié : ni le code, ni l'index.
 import argparse, collections, json, os, re, sqlite3, subprocess, sys
 
 EXT = re.compile(r'\.(ts|tsx|js|jsx|mjs|cjs|rs|py|astro|vue|svelte)$')
-TEST = re.compile(r'(^|/)(tests?|tests-bun|__tests__|spec)/|\.(test|spec)\.[a-z]+$|_test\.(rs|py)$|(^|/)test_[^/]+\.py$')
+TEST = re.compile(r'(^|/)([^/]*tests?[^/]*|__tests__|spec)/|\.(test|spec)\.[a-z]+$|_test\.(rs|py)$|(^|/)test_[^/]+\.py$')
 KINDS = ('function', 'method', 'class', 'component', 'constant', 'interface',
          'type_alias', 'variable', 'struct', 'enum', 'trait')
 EXCLUS = {'constructor', 'new', 'main', 'default'}
