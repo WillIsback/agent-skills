@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Roadmap Grammaria 2027</title>
-<meta name="claude:search" content="Timeline interactive de la roadmap 2027 d'une application de correction et d'apprentissage du français. Chaque chantier est une barre colorée par thème sur l'année, et chaque release est un repère dont la forme indique patch, minor ou major. On filtre par thème et par type de version, et un clic sur une barre ou une release affiche son détail. Diagramme de Gantt, planning de versions semver.">
+<title>Roadmap produit 2027</title>
+<meta name="claude:search" content="Timeline interactive de la roadmap annuelle d'un produit logiciel. Chaque chantier est un trait coloré par thème sur l'année, et chaque release est un repère dont la forme indique patch, minor ou major. On filtre par thème et par type de version, et un clic affiche le détail. Diagramme de Gantt, planning de versions semver.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -90,7 +90,7 @@ button.chip:focus-visible,.bar:focus-visible,.rel:focus-visible{outline:2px soli
 <body>
 <header>
 <h1>2027 : 40 releases, une tous les 5 à 10 jours, et la 1.0 en septembre</h1>
-<p>On prouve d'abord l'effet des astuces (T1), on mesure face à des règles témoins (T2), on stabilise la 1.0 (T3), puis on corrige là où l'on écrit (T4).</p>
+<p>On prouve d'abord la valeur (T1), on la mesure face à un groupe témoin (T2), on stabilise la 1.0 (T3), puis on va là où sont les utilisateurs (T4).</p>
 <div class="kpis" id="kpis"></div>
 </header>
 <div class="wrap">
@@ -109,11 +109,11 @@ button.chip:focus-visible,.bar:focus-visible,.rel:focus-visible{outline:2px soli
 <div><h3>Lecture</h3>Une barre est un chantier. Elle se termine sur la release qui le livre, dont la version suit son nom. Une barre en pointillés est un chantier sans release propre. Les losanges noirs sont les jalons.</div>
 </section>
 </div>
-<p class="note">Brouillon du 12 décembre 2026, à valider. Les dates et les numéros de version sont une proposition de cadence, pas des engagements.</p>
+<p class="note">Exemple fictif. Les dates et les numéros de version sont une proposition de cadence, pas des engagements.</p>
 </div>
 <div id="tip" role="tooltip"></div>
 <script>
-/* Gabarit du skill product-roadmap. Données d'exemple : roadmap 2027 de Grammaria.
+/* Gabarit du skill product-roadmap. Données d'exemple fictives et neutres.
    À remplacer : le titre et le chapeau (header), puis les tableaux ci-dessous.
    TH : thèmes (clé → [nom, sous-titre]) ; une variable CSS --<clé> par thème dans :root.
    R  : releases [date ISO, version, thème, ce qu'elle livre] ; type déduit de la version
@@ -122,80 +122,77 @@ button.chip:focus-visible,.bar:focus-visible,.rel:focus-visible{outline:2px soli
    G  : jalons [date, nom, critère].  Q : trimestres.  T0/T1 : bornes de l'année.
    L'écart de la première release se compte depuis la veille de T0 (« 2026-12-31 » à remplacer). */
 {
-const TH={A:["Mesure de l'effet","bêta, témoins, bilan"],B:["Pédagogie","fiches, CTA, mécaniques"],M:["Moteur grammaria-rc","occasions, notions"],C:["Distribution et intégration","Mac, DSI, applis"],D:["Fiabilité et 1.0","journal, stabilité"],E:["Hygiène du code","ménage, CodeGraph"]};
+const TH={A:["Mesure de la valeur","métrique, témoins, bilan"],B:["Expérience produit","parcours, fonctions"],M:["Composant cœur","moteur, API, modèle"],C:["Distribution et intégration","plateformes, entreprise"],D:["Fiabilité et 1.0","données, stabilité"],E:["Hygiène du code","ménage, CodeGraph"]};
 const TY={patch:"Patch",minor:"Minor",major:"Major"};
+const W={A:"Mesure : ",B:"Fonction : ",M:"Composant : ",C:"Distribution : ",D:"Fiabilité : ",E:"Ménage et correctifs"};
 const R=[
-["2027-01-08","0.6.0","B","Rappel actif sans friction : mot masqué pendant le choix, une seule astuce, acquisition sur emplois corrects, question de révision, tendance avant la note"],
-["2027-01-15","0.6.1","E","Dettes tranchées : mode bureau du serveur Bun, dictionnaire.csv"],
-["2027-01-24","0.7.0","B","Nouvelles paires (quelle/qu'elle, mais/mes, près/prêt, leur/leurs, -rai/-rais) et fiches pour 9 règles d'accord"],
-["2027-02-02","0.7.1","E","Mises à jour des actions GitHub (Dependabot), ménage"],
-["2027-02-11","0.7.2","E","Découpage de journal.rules.ts et ProgressionScreen.tsx sous 500 lignes"],
-["2027-02-20","0.8.0","M","Notions pédagogiques : le journal suit une quarantaine de notions stables plutôt que 7 000 identifiants"],
-["2027-03-02","0.8.1","A","Bilan public de la bêta 0.5 et ajustements qui en découlent"],
-["2027-03-11","0.9.0","A","Règles témoins tirées au sort et outil d'agrégation des exports anonymes"],
-["2027-03-20","0.9.1","M","Banc d'essai de fautes d'adultes au travail, intégré aux tests du moteur"],
-["2027-03-29","0.9.2","E","Lot de ménage : code sans appel (CodeGraph), lignes en baisse"],
-["2027-04-07","0.10.0","C","Paquet .msi déployable par GPO, réglages imposés par la DSI (modèle, mises à jour)"],
-["2027-04-15","0.10.1","E","Correctifs du déploiement DSI"],
-["2027-04-24","0.11.0","C","Paquet macOS .dmg non signé, Apple Silicon et Intel, guide de premier lancement"],
-["2027-05-03","0.11.1","E","Lot de ménage"],
-["2027-05-11","0.12.0","B","Interventions par événement ; distinguer faute d'attention et règle ignorée"],
-["2027-05-20","0.13.0","M","Occasions d'emploi pour l'accord sujet-verbe : acquisition et révision au-delà des paires"],
-["2027-05-29","0.13.1","M","Vérification en masse des phrases de révision par le moteur"],
-["2027-06-08","0.14.0","A","Effet par règle visible dans l'écran Progression"],
-["2027-06-17","0.14.1","E","Lot de ménage"],
-["2027-06-26","0.14.2","E","Correctifs de fin de bêta 2"],
-["2027-07-06","0.15.0","B","Paires en deux mots : plutôt / plus tôt, quant à, sitôt / si tôt"],
-["2027-07-15","0.15.1","E","Lot de ménage"],
-["2027-07-24","0.16.0","M","Occasions d'emploi pour l'accord du participe passé"],
-["2027-08-02","0.16.1","E","Correctifs"],
-["2027-08-12","0.16.2","E","Lot de ménage"],
-["2027-08-22","0.17.0","D","Schéma du journal figé, migrations testées depuis la 0.5"],
-["2027-08-31","0.17.1","E","Candidat 1.0 : correctifs"],
-["2027-09-09","1.0.0","D","Version 1.0 : journal stable, mises à jour garanties ; grammaria-rc 1.0 publié sur crates.io"],
+["2027-01-08","0.6.0","B","Fonction déjà prête en fin d'année précédente"],
+["2027-01-15","0.6.1","E",""],["2027-01-24","0.7.0","B","Extension de la fonction principale"],
+["2027-02-02","0.7.1","E",""],["2027-02-11","0.7.2","E",""],
+["2027-02-20","0.8.0","M","Données du composant regroupées en notions stables"],
+["2027-03-02","0.8.1","A","Bilan public de la mesure précédente"],
+["2027-03-11","0.9.0","A","Groupe témoin tiré au sort et agrégation des exports"],
+["2027-03-20","0.9.1","M","Banc d'essai représentatif des vrais usages"],
+["2027-03-29","0.9.2","E",""],
+["2027-04-07","0.10.0","C","Paquet déployable par une DSI, réglages imposés"],
+["2027-04-15","0.10.1","E",""],
+["2027-04-24","0.11.0","C","Nouvelle plateforme"],
+["2027-05-03","0.11.1","E",""],
+["2027-05-11","0.12.0","B","Interventions déclenchées par événement"],
+["2027-05-20","0.13.0","M","Le composant signale aussi les réussites, pas seulement les erreurs"],
+["2027-05-29","0.13.1","M","Vérification automatique des contenus du produit"],
+["2027-06-08","0.14.0","A","Effet visible par l'utilisateur dans le produit"],
+["2027-06-17","0.14.1","E",""],["2027-06-26","0.14.2","E",""],
+["2027-07-06","0.15.0","B","Couverture élargie à un nouveau cas"],
+["2027-07-15","0.15.1","E",""],
+["2027-07-24","0.16.0","M","Second levier du composant"],
+["2027-08-02","0.16.1","E",""],["2027-08-12","0.16.2","E",""],
+["2027-08-22","0.17.0","D","Format des données figé, migrations testées"],
+["2027-08-31","0.17.1","E",""],
+["2027-09-09","1.0.0","D","Version 1.0 : données stables, mises à jour garanties, API du composant publiée"],
 ["2027-09-17","1.0.1","D","Correctifs de la 1.0"],
-["2027-09-26","1.0.2","E","Lot de ménage"],
-["2027-10-05","1.1.0","C","Raccourci global : corriger le presse-papiers sans ouvrir la fenêtre"],
-["2027-10-14","1.1.1","E","Correctifs"],
-["2027-10-23","1.2.0","M","Explication structurée : l'astuce nomme le mot qui commande l'accord, sans le journaliser"],
-["2027-11-01","1.2.1","E","Lot de ménage"],
-["2027-11-10","1.3.0","C","Correction intégrée en arrière-plan : Firefox et Thunderbird, un interrupteur par application"],
-["2027-11-19","1.3.1","E","Correctifs de l'intégration"],
-["2027-11-28","1.4.0","C","Correction intégrée dans Notepad++ ; liste des applications imposable par la DSI"],
-["2027-12-07","1.4.1","E","Lot de ménage"],
-["2027-12-16","1.5.0","B","Fiche détaillée à la demande (« pourquoi ? »), jamais imposée"],
-["2027-12-23","1.5.1","A","Bilan annuel de l'effet, roadmap 2028"]
-].map(([d,v,t,w])=>({d,v,t,w,ty:/^[1-9]\d*\.0\.0$/.test(v)?"major":v.endsWith(".0")?"minor":"patch"}));
+["2027-09-26","1.0.2","E",""],
+["2027-10-05","1.1.0","C","Accès rapide depuis le système"],
+["2027-10-14","1.1.1","E",""],
+["2027-10-23","1.2.0","M","Explications structurées fournies par le composant"],
+["2027-11-01","1.2.1","E",""],
+["2027-11-10","1.3.0","C","Intégration dans les applications tierces autorisées"],
+["2027-11-19","1.3.1","E",""],
+["2027-11-28","1.4.0","C","Liste des intégrations imposable par la DSI"],
+["2027-12-07","1.4.1","E",""],
+["2027-12-16","1.5.0","B","Détail à la demande, jamais imposé"],
+["2027-12-23","1.5.1","A","Bilan annuel de la valeur, roadmap de l'année suivante"]
+].map(([d,v,t,w])=>({d,v,t,w:w||W.E,ty:/^[1-9]\d*\.0\.0$/.test(v)?"major":v.endsWith(".0")?"minor":"patch"}));
 const C=[
-["A","Fin de la bêta 0.5","2027-01-01","2027-02-15",null,"Les testeurs utilisent Grammaria 4 à 6 semaines puis transmettent leur export."],
-["A","Bilan de la bêta 0.5","2027-02-05","2027-03-02","0.8.1","Baisse des fautes règle par règle, avant et depuis la première astuce, publiée avec ses limites."],
-["A","Règles témoins et agrégation","2027-02-20","2027-03-11","0.9.0","Certaines règles fautives sont travaillées plus tard, par tirage : un vrai essai intra-sujet."],
-["A","Bêta 2 avec témoins","2027-04-12","2027-06-20",null,"Au moins 20 testeurs pendant 6 semaines. Jalon : écart d'au moins 30 points avec les règles témoins."],
-["A","Effet dans Progression","2027-05-22","2027-06-08","0.14.0","Chaque règle montre sa tendance face aux règles témoins."],
-["A","Bilan annuel","2027-12-01","2027-12-23","1.5.1","Effet mesuré sur l'année et roadmap 2028."],
-["B","Rappel actif","2027-01-01","2027-01-08","0.6.0","Lot déjà prêt (PR #65)."],
-["B","Paires et fiches d'accord","2027-01-08","2027-01-24","0.7.0","Epic #70 : de 13 à une trentaine de fiches."],
-["B","Interventions par événement","2027-04-15","2027-05-11","0.12.0","Faute qui revient, révision due, rechute, règle acquise : une réponse propre à chaque événement."],
-["B","Paires en deux mots","2027-06-10","2027-07-06","0.15.0","Demande un repérage sur plusieurs mots dans le moteur."],
-["B","Fiche détaillée à la demande","2027-11-25","2027-12-16","1.5.0","Un lien « pourquoi ? », sans ralentir la copie."],
-["M","Notions pédagogiques","2027-01-20","2027-02-20","0.8.0","Une table livrée avec les données du moteur regroupe les règles en notions stables."],
-["M","Banc d'essai d'adultes","2027-02-20","2027-03-20","0.9.1","Corpus écrit à la main, sans donnée réelle d'utilisateur."],
-["M","Occasions sujet-verbe","2027-03-25","2027-05-20","0.13.0","Le moteur signale aussi les accords réussis, pas seulement les fautes."],
-["M","Phrases de révision vérifiées","2027-05-20","2027-05-29","0.13.1","Une commande valide chaque phrase à trou."],
-["M","Occasions participe passé","2027-06-15","2027-07-24","0.16.0","Y compris le complément placé avant (« les pièces jointes »)."],
-["M","grammaria-rc 1.0","2027-08-10","2027-09-09","1.0.0","Publié sur crates.io avec une API stable."],
-["M","Explication structurée","2027-09-20","2027-10-23","1.2.0","Mot qui commande l'accord et trait attendu, en champs séparés du message."],
-["C","Déploiement DSI .msi + AD","2027-03-10","2027-04-07","0.10.0","Installation par machine, silencieuse, réglages lus dans le registre des stratégies, modèle ADMX."],
-["C","macOS .dmg non signé","2027-04-05","2027-04-24","0.11.0","Moteur compilé pour Apple Silicon et Intel, signature ad hoc, guide « Ouvrir quand même »."],
-["C","Maquette de l'intégration","2027-07-01","2027-09-30",null,"Détection des applications installées et interrupteurs ; choix technique par application."],
-["C","Raccourci global","2027-09-15","2027-10-05","1.1.0","Corriger le presse-papiers sans ouvrir la fenêtre."],
-["C","Intégration Firefox, Thunderbird","2027-10-05","2027-11-10","1.3.0","Extension et module ; jamais de champ de mot de passe ; budget de sollicitations conservé."],
-["C","Notepad++ et liste DSI","2027-11-10","2027-11-28","1.4.0","Accessibilité du système ; liste des applications imposable par GPO."],
-["D","Schéma du journal figé","2027-07-15","2027-08-22","0.17.0","Migrations testées depuis la 0.5."],
+["A","Fin de la mesure en cours","2027-01-01","2027-02-15",null,"Les participants utilisent le produit puis transmettent leur export anonyme."],
+["A","Bilan de la mesure","2027-02-05","2027-03-02","0.8.1","Métrique de valeur avant et après, publiée avec ses limites."],
+["A","Témoins et agrégation","2027-02-20","2027-03-11","0.9.0","Une partie des cas est traitée plus tard, par tirage : un vrai essai."],
+["A","Seconde mesure avec témoins","2027-04-12","2027-06-20",null,"Jalon : écart mesuré avec le groupe témoin."],
+["A","Effet dans le produit","2027-05-22","2027-06-08","0.14.0","L'utilisateur voit sa propre tendance."],
+["A","Bilan annuel","2027-12-01","2027-12-23","1.5.1","Effet mesuré sur l'année."],
+["B","Fonction prête","2027-01-01","2027-01-08","0.6.0","Lot déjà construit l'année précédente."],
+["B","Extension principale","2027-01-08","2027-01-24","0.7.0","Davantage de cas couverts."],
+["B","Interventions par événement","2027-04-15","2027-05-11","0.12.0","Une réponse propre à chaque événement."],
+["B","Nouveau cas couvert","2027-06-10","2027-07-06","0.15.0","Demande un appui du composant cœur."],
+["B","Détail à la demande","2027-11-25","2027-12-16","1.5.0","Sans ralentir le geste principal."],
+["M","Notions stables","2027-01-20","2027-02-20","0.8.0","Le suivi survit aux changements internes du composant."],
+["M","Banc d'essai réaliste","2027-02-20","2027-03-20","0.9.1","Corpus écrit à la main, sans donnée réelle d'utilisateur."],
+["M","Signaler les réussites","2027-03-25","2027-05-20","0.13.0","Le levier qui débloque les autres."],
+["M","Contenus vérifiés","2027-05-20","2027-05-29","0.13.1","Une commande valide chaque contenu."],
+["M","Second levier","2027-06-15","2027-07-24","0.16.0","Étend le premier levier."],
+["M","Composant 1.0","2027-08-10","2027-09-09","1.0.0","API stable et publiée."],
+["M","Explications structurées","2027-09-20","2027-10-23","1.2.0","Champs séparés du message, rien de privé journalisé."],
+["C","Déploiement en entreprise","2027-03-10","2027-04-07","0.10.0","Installation silencieuse, réglages imposés par stratégie de groupe."],
+["C","Nouvelle plateforme","2027-04-05","2027-04-24","0.11.0","Paquet, guide de premier lancement, CI multi-plateforme."],
+["C","Maquette de l'intégration","2027-07-01","2027-09-30",null,"Choix technique par application tierce."],
+["C","Accès rapide","2027-09-15","2027-10-05","1.1.0","Raccourci global."],
+["C","Intégrations tierces","2027-10-05","2027-11-10","1.3.0","Un interrupteur par application ; vie privée par conception."],
+["C","Liste imposée par la DSI","2027-11-10","2027-11-28","1.4.0","Liste des applications autorisées par stratégie de groupe."],
+["D","Format des données figé","2027-07-15","2027-08-22","0.17.0","Migrations testées depuis les versions publiées."],
 ["D","Stabilisation 1.0","2027-08-22","2027-09-09","1.0.0","Jalon : version 1.0 publiée."],
-["E","CodeGraph et budget de lignes à chaque lot","2027-01-01","2027-12-31",null,"Code sans appel retiré ou justifié ; écart de lignes par zone dans chaque PR ; un lot sur quatre de ménage ; fichiers sous 500 lignes."]
+["E","CodeGraph et budget de lignes à chaque lot","2027-01-01","2027-12-31",null,"Code sans appel retiré ou justifié ; écart de lignes par zone dans chaque PR ; un lot sur quatre de ménage."]
 ].map(([t,n,s,e,v,w])=>({t,n,s,e,v,w}));
-const G=[["2027-03-31","Jalon T1","Bilan de la bêta 0.5 publié, cibles chiffrées confirmées."],["2027-06-30","Jalon T2","Écart d'au moins 30 points avec les règles témoins. Sinon, le T3 revoit les mécaniques avant la 1.0."],["2027-09-09","Jalon T3","Version 1.0 publiée."]];
+const G=[["2027-03-31","Jalon T1","Bilan de la mesure publié, cibles chiffrées confirmées."],["2027-06-30","Jalon T2","Écart avec le groupe témoin au niveau de la cible. Sinon, le T3 revoit les leviers avant la 1.0."],["2027-09-09","Jalon T3","Version 1.0 publiée."]];
 const Q=[["T1","2027-01-01","2027-04-01"],["T2","2027-04-01","2027-07-01"],["T3","2027-07-01","2027-10-01"],["T4","2027-10-01","2028-01-01"]];
 const MO=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
