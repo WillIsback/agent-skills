@@ -1,6 +1,6 @@
 ---
 name: product-roadmap
-description: William's method (WillIsback) to build a product's annual roadmap driven by its value, not by a feature list - current state from the repositories (issues, PRs, releases, docs, project memory), a single value metric compared with controls and numeric goals to validate, five themes, a value section detailed per component (application and technical component), the owner's epics, a release cadence of 5 to 10 days with code size control (CodeGraph, line budget), a dated patch / minor / major version plan with milestones and criteria, the questions to the owner before freezing, and as main deliverable an interactive timeline (one row per theme, release track by version type, filters, details on click). Use to define, resume or revise a quarterly or annual roadmap. Combines with beta-metrics (the metric), semver-batch-workflow (the batches) and agent-team.
+description: William's method (WillIsback) to build a product's annual roadmap driven by its value, not by a feature list - current state from the repositories (issues, PRs, releases, docs, project memory), a single value metric compared with controls and numeric goals to validate, five themes, a value section detailed per component (application and technical component), the owner's epics, a release cadence of 5 to 10 days in few substantial batches (one theme per minor) with code size control (CodeGraph, line budget), a dated patch / minor / major version plan with milestones and criteria, the questions to the owner before freezing, and as main deliverable an interactive timeline (one row per theme, release track by version type, filters, details on click). Use to define, resume or revise a quarterly or annual roadmap. Combines with beta-metrics (the metric), semver-batch-workflow (the batches) and agent-team.
 ---
 
 # Value-driven product roadmap
@@ -74,23 +74,30 @@ documentation) · success measure · quarter. If their list looks incomplete
 
 ## 6. Cadence and code hygiene
 
-- **A release at least every 5 to 10 days**: batches of one to three issues; if nothing
-  is ready by day 10, publish a fix or a cleanup batch. CI gates do not
-  move (`semver-batch-workflow`).
+- **A release at least every 5 to 10 days**, but **few, substantial batches**: a minor
+  ships one whole user-facing theme (an epic or a coherent set of stories, typically one
+  to two weeks of work, its cleanup task included), never one feature per minor. Patches
+  fill the cadence between minors (fixes, alpha reservations, measurement reports); if
+  nothing is ready by day 10, publish a fix batch. CI gates do not move
+  (`semver-batch-workflow`).
+- **Size check**: several minors on the same day, or a minor with a single story, means
+  the batches are too small; merge adjacent milestones of the same theme. When the actual
+  pace (release history) beats the plan, regroup the batches rather than multiply them.
 - **Uncalled code**: a CodeGraph pass every batch (symbols with no caller), completed
   by `knip` or `cargo machete`; every listed item is removed or justified in the PR.
   Deprecated code carries its removal version.
 - **Code size**: agent-driven development produces too much. Table per zone (current
   lines · end-of-year target), domain data counted apart, no cap on tests.
-  Each PR shows the delta per zone; one batch in four is a cleanup batch; files
+  Each PR shows the delta per zone; every minor batch carries its cleanup task; files
   under the project's limit; the agent rereads its diff to shorten it before review.
 
 ## 7. Version plan and milestones
 
 - List **every release of the year**: date · version · theme · what it ships. Semver
   order respected; usually a single major planned (1.0, behind its milestone).
-- **Check the cadence with a script** before publishing: no gap outside 5 to 10 days,
-  including from the end of the previous year and up to the end of the year.
+- **Check the cadence with a script** before publishing: no gap above 10 days,
+  including from the end of the previous year and up to the end of the year; count the
+  minors and check that each one ships a theme, not a single story.
 - **Workstreams**: theme · name · start · end · version that ships it (or none, if it runs
   without its own release, like a measurement campaign or a permanent hygiene rule).
 - End-of-quarter **milestones**, each with a verifiable criterion (e.g. "gap of at least
