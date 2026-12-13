@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
-# Hook PreToolUse (Bash) : porte d'oral blanc des projets OpenClassrooms.
+# PreToolUse hook (Bash): mock defense (oral blanc) gate for OpenClassrooms projects.
 #
-# Dans un projet OC (dossier, sous-dossier ou worktree d'un dépôt dont la racine
-# contient .oc/state.md), refuse :
-#   - « gh pr merge » sur une PR de lot (<type>/X.Y.Z vers main) ou de specs
-#     (docs/X.Y.Z-specs) tant que .oc/carnet.md ne contient pas, pour cette porte,
-#     une ligne « oc-gate: <id> validé <date> sha:<7 car.> » dont le SHA est celui
-#     de la tête actuelle de la PR ;
-#   - toute fusion par « gh api » (REST pulls/N/merge ou GraphQL mergePullRequest) ;
-#   - « --auto » (la fusion différée porterait sur des commits non vus à l'oral) ;
-#   - plusieurs « gh pr merge » dans une même commande.
-# Dans le doute (gh, jq ou python3 en échec, PR illisible), la porte refuse.
+# In an OC project (folder, subfolder or worktree of a repo whose root
+# contains .oc/state.md), denies:
+#   - "gh pr merge" on a batch PR (<type>/X.Y.Z into main) or specs PR
+#     (docs/X.Y.Z-specs) until .oc/carnet.md holds, for this gate, a line
+#     "oc-gate: <id> validé <date> sha:<7 chars>" whose SHA is the PR's
+#     current head;
+#   - any merge through "gh api" (REST pulls/N/merge or GraphQL mergePullRequest);
+#   - "--auto" (the deferred merge would include commits not seen in the oral);
+#   - several "gh pr merge" in one command.
+# When in doubt (gh, jq or python3 failing, unreadable PR), the gate denies.
 set -u
 
-CONSIGNE="Ne jamais contourner ce refus (gh api, autre forme de commande) : lancer oc-oral-blanc."
+CONSIGNE="Never work around this denial (gh api, another command form): run oc-oral-blanc."
 
 if ! command -v jq >/dev/null 2>&1; then
-  # Sans jq, impossible de lire l'entrée : bloquer tout ce qui ressemble à une fusion.
+  # Without jq the input cannot be read: block anything that looks like a merge.
   if grep -qiE 'merge' 2>/dev/null; then
-    echo "Porte d'oral blanc : jq est absent, fusion bloquée par précaution. Installer jq." >&2
+    echo "Mock defense gate: jq is missing, merge blocked as a precaution. Install jq." >&2
     exit 2
   fi
   exit 0
@@ -46,7 +46,7 @@ if [[ "$normal" == *"gh api"* ]] && printf '%s' "$normal" | grep -qE 'pulls/[0-9
 fi
 [ "$nb_merge" -gt 0 ] || [ "$api_merge" -eq 1 ] || exit 0
 
-# Dossier de départ : un « cd <chemin> » placé avant la fusion l'emporte sur le cwd.
+# Start folder: a "cd <path>" placed before the merge wins over the cwd.
 depart="$dossier"
 re_cd='(^|[;&|][[:space:]]*)cd[[:space:]]+([^;&|[:space:]]+)[[:space:]]*(&&|;)[^;]*(gh pr merge|gh api)'
 if [[ "$normal" =~ $re_cd ]]; then
@@ -57,7 +57,7 @@ if [[ "$normal" =~ $re_cd ]]; then
   esac
 fi
 
-# Racine du projet OC : remonter jusqu'à .oc/state.md, puis essayer le worktree principal.
+# OC project root: walk up to .oc/state.md, then try the main worktree.
 racine=""
 d="$depart"
 while [ -n "$d" ] && [ "$d" != "/" ]; do
@@ -73,15 +73,15 @@ fi
 [ -n "$racine" ] || exit 0
 
 if [ "$api_merge" -eq 1 ]; then
-  refuser "Porte d'oral blanc : fusion par gh api interdite dans un projet OC. Utiliser gh pr merge une fois l'oral blanc validé. $CONSIGNE"
+  refuser "Mock defense gate: merging through gh api is forbidden in an OC project. Use gh pr merge once the mock defense is validated. $CONSIGNE"
 fi
 if [ "$nb_merge" -gt 1 ]; then
-  refuser "Porte d'oral blanc : une seule fusion par commande (gh pr merge apparaît $nb_merge fois)."
+  refuser "Mock defense gate: only one merge per command (gh pr merge appears $nb_merge times)."
 fi
 
-# Analyse des arguments de « gh pr merge » (guillemets compris).
+# Parse the "gh pr merge" arguments (quotes included).
 if ! command -v python3 >/dev/null 2>&1; then
-  refuser "Porte d'oral blanc : python3 est absent, impossible d'identifier la PR. Fusion bloquée par précaution."
+  refuser "Mock defense gate: python3 is missing, cannot identify the PR. Merge blocked as a precaution."
 fi
 analyse="$(printf '%s' "$commande" | python3 -c '
 import re, shlex, sys
@@ -117,11 +117,11 @@ while k < len(toks):
     k += 1
 print(f"{cible}|{repo}|{auto}")
 ')"
-[ "$analyse" != "ERREUR" ] || refuser "Porte d'oral blanc : commande gh pr merge illisible, PR non identifiable. Fusion bloquée par précaution."
+[ "$analyse" != "ERREUR" ] || refuser "Mock defense gate: unreadable gh pr merge command, PR cannot be identified. Merge blocked as a precaution."
 IFS="|" read -r cible repo auto <<< "$analyse"
 
 if [ "$auto" = "1" ]; then
-  refuser "Porte d'oral blanc : --auto est interdit dans un projet OC (GitHub fusionnerait plus tard des commits non vus à l'oral). Fusionner sans --auto une fois l'oral validé."
+  refuser "Mock defense gate: --auto is forbidden in an OC project (GitHub would later merge commits not seen in the oral). Merge without --auto once the oral is validated."
 fi
 
 args=(pr view)
@@ -133,14 +133,14 @@ erreurs="$(mktemp)"
 [ -d "$depart" ] || depart="$racine"
 if ! infos="$(cd "$depart" 2>/dev/null && gh "${args[@]}" 2>"$erreurs")"; then
   msg="$(head -c 300 "$erreurs" | tr '\n' ' ')"; rm -f "$erreurs"
-  refuser "Porte d'oral blanc : impossible de lire la PR (gh a échoué : ${msg:-sans message}). Vérifier gh puis relancer."
+  refuser "Mock defense gate: cannot read the PR (gh failed: ${msg:-no message}). Check gh, then retry."
 fi
 rm -f "$erreurs"
 tete="$(printf '%s' "$infos" | jq -r '.headRefName // ""' 2>/dev/null)"
 sha="$(printf '%s' "$infos" | jq -r '.headRefOid // ""' 2>/dev/null)"
 base="$(printf '%s' "$infos" | jq -r '.baseRefName // ""' 2>/dev/null)"
 if [ -z "$tete" ] || [ -z "$sha" ]; then
-  refuser "Porte d'oral blanc : réponse de gh incomplète (branche ou SHA de tête absents). Fusion bloquée par précaution."
+  refuser "Mock defense gate: incomplete gh response (head branch or SHA missing). Merge blocked as a precaution."
 fi
 
 if [[ "$tete" =~ ^docs/[0-9]+\.[0-9]+\.[0-9]+-specs$ ]]; then
@@ -160,6 +160,6 @@ if [ -f "$racine/.oc/carnet.md" ]; then
 fi
 
 if [ "$valide" != "$court" ]; then
-  refuser "Porte d'oral blanc non validée pour ${id} (SHA de tête ${court}) : lancer oc-oral-blanc sur cette PR avant de fusionner. $CONSIGNE"
+  refuser "Mock defense gate not validated for ${id} (head SHA ${court}): run oc-oral-blanc on this PR before merging. $CONSIGNE"
 fi
 exit 0

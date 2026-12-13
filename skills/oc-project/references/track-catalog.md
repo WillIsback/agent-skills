@@ -1,40 +1,40 @@
-# Catalogue des parcours
+# Track catalog
 
-Source : fiches de début de formation de William. Quand le cadrage découvre un titre
-manquant (page mission), mettre à jour ce fichier dans le dépôt `agent-skills` par une PR
-`docs:`.
+Source: William's start-of-training sheets. When framing finds a missing title (mission
+page), update this file in the `agent-skills` repository with a `docs:` PR.
+Project titles are the official OpenClassrooms titles: keep them in French.
 
-## AI Engineer (AIE) — en cours, 15 projets
+## AI Engineer (AIE) track (parcours) — in progress, 15 projects
 
-Dossier local : `/home/will/formation_OC/ai_engineer/`. Planning de la fiche 09/2026.
+Local folder: `/home/will/formation_OC/ai_engineer/`. Schedule from the 09/2026 sheet.
 
-| N° | Titre | Charge | Début | Fin (soutenance visée) |
+| No. | Title | Workload | Start | End (target defense) |
 |---|---|---|---|---|
-| P1 | à compléter | — | — | — |
-| P2 | à compléter | — | — | — |
+| P1 | to complete | — | — | — |
+| P2 | to complete | — | — | — |
 | P3 | Anticipez les besoins en consommation de bâtiments de Seattle | 40 h | 04/09/2026 | 17/09/2026 |
-| P4 | à compléter au cadrage | 50 h | 18/09/2026 | 06/10/2026 |
+| P4 | to complete at framing | 50 h | 18/09/2026 | 06/10/2026 |
 | P5 | Déployez un modèle de Machine Learning | 40 h | 07/10/2026 | 03/11/2026 |
 | P6 | Initiez-vous au MLOps (Partie 1/2) | 50 h | 04/11/2026 | 20/11/2026 |
 | P7 | Concevez et déployez un système RAG | 60 h | 23/11/2026 | 11/12/2026 |
 | P8 | Confirmez vos compétences en MLOps (Partie 2/2) | 45 h | 14/12/2026 | 11/01/2027 |
-| P9 | à compléter au cadrage | 45 h | 12/01/2027 | 26/01/2027 |
-| P10 | à compléter au cadrage | 40 h | 27/01/2027 | 23/02/2027 |
+| P9 | to complete at framing | 45 h | 12/01/2027 | 26/01/2027 |
+| P10 | to complete at framing | 40 h | 27/01/2027 | 23/02/2027 |
 | P11 | Entraînez votre agent RL | 80 h | 24/02/2027 | 22/03/2027 |
 | P12 | Extrayez des données multimodales de sites web | 80 h | 23/03/2027 | 16/04/2027 |
-| P13 | à compléter au cadrage | 80 h | 19/04/2027 | 13/05/2027 |
+| P13 | to complete at framing | 80 h | 19/04/2027 | 13/05/2027 |
 | P14 | Finetunez votre propre LLM | 80 h | 14/05/2027 | 09/06/2027 |
-| P15 | à compléter au cadrage | 60 h | 10/06/2027 | 01/07/2027 |
+| P15 | to complete at framing | 60 h | 10/06/2027 | 01/07/2027 |
 
-Dépendances connues : P5 déploie le modèle de P3 ; P8 reprend le modèle de scoring de P6
-et peut s'appuyer sur les standards de P5 (API, Docker, CI/CD, monitoring).
+Known dependencies: P5 deploys the P3 model; P8 reuses the P6 scoring model and can rely
+on the P5 standards (API, Docker, CI/CD, monitoring).
 
-## Développeur IA (DIA) — terminé, 14 projets
+## AI Developer (DIA) — finished, 14 projects
 
-Dossier local : `/home/will/formation_OC/dev_fullstack_ai/`. Dates de soutenance prévues
-(fiche 2025).
+Local folder: `/home/will/formation_OC/dev_fullstack_ai/`. Planned defense dates
+(2025 sheet).
 
-| N° | Titre | Soutenance prévue | Dépôt(s) |
+| No. | Title | Planned defense | Repo(s) |
 |---|---|---|---|
 | P1 | Démarrez votre formation de Développeur IA | 11/07/2025 | — |
 | P2 | Débutez le développement web avec HTML et CSS | 25/07/2025 | OC-DIA-P2-Print-It |

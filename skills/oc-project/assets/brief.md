@@ -1,28 +1,28 @@
-# Brief — <titre officiel du projet> (OC-<AIE|DIA>-P<n>)
+# Brief — <official project title> (OC-<AIE|DIA>-P<n>)
 
-> Reformulation des documents OpenClassrooms (non versionnés, dans `.oc/sources/`).
+> Rephrasing of the OpenClassrooms documents (not versioned, in `.oc/sources/`).
 
-## Scénario
-<entreprise, rôle de William, commanditaire et sa demande, en quelques lignes>
+## Scenario
+<company, William's role, sponsor and their request, in a few lines>
 
-## Livrables officiels
-<liste numérotée de la page « Livrables et soutenance », dans l'ordre OC>
+## Official deliverables
+<numbered list from the "Deliverables and defense" (Livrables et soutenance) page, in OC order>
 
-## Étapes
-<pour chaque étape de la mission : objectif, résultats attendus, points de vigilance>
+## Steps
+<for each mission step: goal, expected results, points of attention>
 
-## Soutenance
-- Date visée : <AAAA-MM-JJ>
-- Rôle de l'évaluateur : <nom, fonction>
-- Déroulé : <durées présentation / discussion / débrief>
-- Démos imposées : <liste>
-- Axes de discussion : <liste>
+## Defense (soutenance)
+- Target date: <YYYY-MM-DD>
+- Evaluator's role: <name, position>
+- Format: <durations of presentation / discussion / debrief>
+- Required demos: <list>
+- Discussion topics: <list>
 
-## Existant réutilisé
-<projets précédents, artefacts, ce qui manque, pièges qui changent le projet>
+## Reused existing work
+<previous projects, artifacts, what is missing, traps that change the project>
 
-## Matrice d'objectifs
-<insérer ici le tableau de assets/objectifs.md une fois validé>
+## Objectives matrix
+<insert the table from assets/objectives.md here once validated>
 
-## Nommage du zip
-<règle de la page livrables, avec le mois de démarrage du projet>
+## Zip naming
+<rule from the deliverables page, with the project's start month>
