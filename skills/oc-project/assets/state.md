@@ -1,11 +1,11 @@
 ---
-parcours: AIE            # AIE | DIA
+parcours: AIE            # AIE | DIA (track)
 projet: 8
 depot: WillIsback/OC-AIE-P8-Confirmez-vos-competences-en-MLOps-Partie-2
 phase: cadrage           # cadrage | specs | livraison | repetition | termine
-lot: ""                  # ex. v0.3.0 pendant la livraison
-soutenance: 2027-01-11
-evaluateur: ""           # rôle joué, ex. « Chloé Dubois, Lead Data Scientist »
+lot: ""                  # batch, e.g. v0.3.0 during delivery
+soutenance: 2027-01-11   # defense date
+evaluateur: ""           # role played, e.g. "Chloé Dubois, Lead Data Scientist"
 ---
-## Journal
-- AAAA-MM-JJ : <événement (transition de phase, lot fusionné, décision notable)>
+## Log
+- YYYY-MM-DD: <event (phase transition, batch merged, notable decision)>

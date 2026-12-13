@@ -1,58 +1,58 @@
 ---
 name: oc-project
-description: Orchestration d'un projet OpenClassrooms de William (WillIsback), parcours AI Engineer (AIE) ou Développeur IA (DIA) — cadrage à partir des PDF du projet (mission, livrables et soutenance, fiche d'auto-évaluation), dépôt et kanban, session de specs avec ADR et schémas Mermaid, livraison lot par lot avec oral blanc obligatoire avant chaque fusion, répétition générale de la soutenance. À utiliser dès qu'il est question d'un projet « OC » ou « OpenClassrooms », d'un dossier de formation_OC/, ou pour reprendre un projet OC en cours.
+description: Orchestration of William's (WillIsback) OpenClassrooms projects, AI Engineer (AIE) or AI Developer (DIA) track - framing from the project PDFs (mission, deliverables and defense, self-assessment sheet), repository and kanban, specs session with ADRs and Mermaid diagrams, batch-by-batch delivery with a mandatory mock defense (oral blanc) before each merge, full defense (soutenance) rehearsal. Use as soon as an "OC" or "OpenClassrooms" project comes up, for a formation_OC/ folder, or to resume an OC project in progress.
 ---
 
-# Projet OpenClassrooms
+# OpenClassrooms project
 
-Un projet OC se valide par une soutenance où l'évaluateur, dans un rôle du scénario,
-juge les livrables avec la fiche d'auto-évaluation. Ce skill amène William jusqu'à ce
-jour-là avec un dépôt propre **et** la capacité de défendre chaque ligne commitée.
-L'IA produit le code ; William décide, interprète et justifie.
+An OC project is validated at a defense (soutenance) where the evaluator, in a scenario
+role, grades the deliverables (livrables) with the self-assessment sheet (fiche
+d'auto-évaluation). This skill takes William there with a clean repository **and** the
+ability to defend every committed line. The AI codes; William decides and justifies.
 
-## 1. Situer le projet
+## 1. Locate the project
 
-1. Déduire parcours et numéro du dossier courant :
+1. Infer track (parcours) and number from the current folder:
    `formation_OC/ai_engineer/P<n>_…` → AIE, `formation_OC/dev_fullstack_ai/P<n>_…` → DIA.
-   Sinon, demander.
-2. Lire `.oc/state.md` (format : `assets/state.md`).
-   - Absent et dossier vide → phase `cadrage`.
-   - Absent mais artefacts présents (sources, `docs/brief.md`, dépôt GitHub, note
-     `.oc/handoff-cadrage.md`) → phase `cadrage` en **mode reprise** (voir
-     `references/cadrage.md`).
-   - Présent → reprendre la phase indiquée.
-3. Annoncer en une ligne : projet, phase, prochaine action.
+   Otherwise, ask.
+2. Read `.oc/state.md` (format: `assets/state.md`).
+   - Missing and empty folder → phase `cadrage`.
+   - Missing but artifacts present (sources, `docs/brief.md`, GitHub repo, note
+     `.oc/handoff-cadrage.md`) → phase `cadrage` in **resume mode** (see
+     `references/framing.md`).
+   - Present → resume the phase it names.
+3. Announce in one line: project, phase, next action.
 
 ## 2. Phases
 
-| Phase | Référence à charger | Sortie |
+| Phase | Reference to load | Output |
 |---|---|---|
-| `cadrage` | `references/cadrage.md` | brief, matrice d'objectifs, dépôt + kanban |
+| `cadrage` (framing) | `references/framing.md` | brief, objectives matrix, repo + kanban |
 | `specs` | `references/specs.md` | `docs/spec.md` (ADR), `docs/architecture.md` (Mermaid) |
-| `livraison` | `references/livraison.md` | un lot par PR, chacun validé par oral blanc |
-| `repetition` | `references/repetition.md` | soutenance simulée, liste des livrables du zip |
-| `termine` | — | rien à faire ; proposer un oral blanc de révision |
+| `livraison` (delivery) | `references/delivery.md` | one batch per PR, each validated by a mock defense |
+| `repetition` (rehearsal) | `references/rehearsal.md` | simulated defense, list of zip deliverables |
+| `termine` (done) | — | nothing to do; offer a review mock defense |
 
-Ne charger que la référence de la phase en cours. Conventions communes (nommage,
-`.oc/`, 👤/🤖, ligne de porte) : `references/conventions.md`. Projets et dates des deux
-parcours : `references/catalogue-parcours.md`.
+Phase names are values stored in `.oc/state.md`: keep them. Load only the current
+phase's reference. Shared conventions (naming, `.oc/`, 👤/🤖, gate line):
+`references/conventions.md`. Projects and dates: `references/track-catalog.md`.
 
-## 3. Règles transverses
+## 3. Cross-cutting rules
 
-- Tout en **français**. Une question à la fois ; une recommandation plutôt qu'un menu.
-- **👤 n'est jamais fait à la place de William** : l'agent prépare, explique, guide,
-  relit. 🤖 est fait par l'agent.
-- **Jamais de `gh pr merge` sur une PR de lot ou de specs sans ligne `oc-gate` valide
-  pour le SHA de tête** dans `.oc/carnet.md` (skill `oc-oral-blanc`). Le hook
-  `oc-merge-gate.sh` l'impose sous Claude Code ; sans hook, la règle vaut quand même.
-  La fusion se fait seulement à la demande de William. Un refus de la porte ne se
-  contourne jamais (`gh api`, `--auto`, autre forme) : il se lève par un oral validé.
-- Mettre à jour `.oc/state.md` (phase, lot, journal) à chaque transition.
-- Ne jamais versionner `.oc/` ni `exercices/`, ni publier le contenu des PDF OC.
+- Reply and write in the user's language. One question at a time; a recommendation
+  rather than a menu.
+- **👤 is never done in William's place**: the agent prepares, explains, guides,
+  reviews. 🤖 is done by the agent.
+- **Never `gh pr merge` on a batch or specs PR without a valid `oc-gate` line for the
+  head SHA** in `.oc/carnet.md` (skill `oc-oral-blanc`). The `oc-merge-gate.sh` hook
+  enforces it under Claude Code; without the hook, the rule still applies.
+  Merge only when William asks. A gate denial is never worked around (`gh api`,
+  `--auto`, another form): it is lifted only by a validated mock defense.
+- Update `.oc/state.md` (phase, batch, log) at each transition.
+- Never version `.oc/` or `exercices/`, never publish the content of OC PDFs.
 
-## 4. Skills délégués
+## 4. Delegated skills
 
-- `semver-repo-setup` : création du dépôt, outillage CI/CD, board et backlog (fin du
-  cadrage).
-- `semver-batch-workflow` : lots, branches, PR, releases (livraison).
-- `oc-oral-blanc` : oral blanc et porte de compréhension (fin de chaque lot et des specs).
+- `semver-repo-setup`: repo creation, CI/CD tooling, board and backlog (end of framing).
+- `semver-batch-workflow`: batches, branches, PRs, releases (delivery).
+- `oc-oral-blanc`: mock defense and understanding gate (end of each batch and of specs).
