@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Réduction de codebase, en lecture seule : mesure des lignes et candidats sans appelant.
+"""Codebase reduction, read-only: line counts and symbols with no caller.
 
-  reduction.py mesurer <dépôt> [--seuil 500]
-      Lignes non vides par zone, production et tests séparés (tests Rust inline
-      après `#[cfg(test)]` comptés en tests), fichiers de production au-delà du seuil.
-  reduction.py candidats <dépôt> [--json fichier]
-      Symboles de production sans appelant d'après l'index CodeGraph (`codegraph init`
-      ou `sync` d'abord), puis verdict par recherche textuelle (`git grep -w`).
+  reduction.py mesurer <repo> [--seuil 500]
+      Non-empty lines per zone, production and tests apart (inline Rust tests
+      after `#[cfg(test)]` count as tests), production files above the threshold.
+  reduction.py candidats <repo> [--json file]
+      Production symbols with no caller according to the CodeGraph index (`codegraph init`
+      or `sync` first), then a verdict from a text search (`git grep -w`).
 
-Rien n'est modifié : ni le code, ni l'index.
+Nothing is modified: neither the code nor the index.
 """
 import argparse, collections, json, os, re, sqlite3, subprocess, sys
 
@@ -24,7 +24,7 @@ def git(root, *args):
 
 
 def debut_tests(root, f, cache={}):
-    """Première ligne `#[cfg(test)]` d'un fichier Rust (tests inline), sinon l'infini."""
+    """First `#[cfg(test)]` line of a Rust file (inline tests), else infinity."""
     if f not in cache:
         cache[f] = float('inf')
         if f.endswith('.rs') and os.path.exists(os.path.join(root, f)):
@@ -51,10 +51,10 @@ def mesurer(root, seuil):
         if prod > seuil:
             gros.append((prod, f))
     print(f"production {tot['prod']}  tests {tot['tests']}")
-    print('zones :')
+    print('zones:')
     for z, n in zones.most_common(12):
         print(f'  {n:7} {z}')
-    print(f'fichiers de production au-delà de {seuil} lignes :')
+    print(f'production files above {seuil} lines:')
     for n, f in sorted(gros, reverse=True):
         print(f'  {n:7} {f}')
 
@@ -62,7 +62,7 @@ def mesurer(root, seuil):
 def candidats(root, sortie):
     db = os.path.join(root, '.codegraph', 'codegraph.db')
     if not os.path.exists(db):
-        sys.exit("index absent : lancer `codegraph init` dans le dépôt")
+        sys.exit("index missing: run `codegraph init` in the repository")
     c = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
     noeuds = {r[0]: r[1:] for r in c.execute(
         f"select id, kind, name, file_path, start_line, end_line from nodes where kind in {KINDS}")}
@@ -94,7 +94,7 @@ def candidats(root, sortie):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)
-    m = sp.add_parser('mesurer'); m.add_argument('depot'); m.add_argument('--seuil', type=int, default=500)
-    k = sp.add_parser('candidats'); k.add_argument('depot'); k.add_argument('--json')
+    m = sp.add_parser('mesurer'); m.add_argument('depot', metavar='repo'); m.add_argument('--seuil', type=int, default=500)
+    k = sp.add_parser('candidats'); k.add_argument('depot', metavar='repo'); k.add_argument('--json')
     a = ap.parse_args()
     mesurer(a.depot, a.seuil) if a.cmd == 'mesurer' else candidats(a.depot, a.json)

@@ -1,133 +1,133 @@
 ---
 name: product-roadmap
-description: Méthode de William (WillIsback) pour bâtir la roadmap annuelle d'un produit pilotée par sa valeur, pas par une liste de fonctions — état des lieux depuis les dépôts (issues, PR, releases, docs, mémoire du projet), une métrique de valeur unique comparée à des témoins et des objectifs chiffrés à valider, cinq thèmes, un volet de valeur détaillé par composant (application et composant technique), les epics du propriétaire, une cadence de release de 5 à 10 jours avec maîtrise de la taille du code (CodeGraph, budget de lignes), un plan de versions patch / minor / major daté avec jalons à critères, les questions au propriétaire avant de figer, et en livrable principal une timeline interactive (une ligne par thème, piste des releases par type de version, filtres, détail au clic). À utiliser pour définir, reprendre ou réviser une roadmap trimestrielle ou annuelle. Se combine avec beta-metrics (la métrique), semver-batch-workflow (les lots) et agent-team.
+description: William's method (WillIsback) to build a product's annual roadmap driven by its value, not by a feature list - current state from the repositories (issues, PRs, releases, docs, project memory), a single value metric compared with controls and numeric goals to validate, five themes, a value section detailed per component (application and technical component), the owner's epics, a release cadence of 5 to 10 days with code size control (CodeGraph, line budget), a dated patch / minor / major version plan with milestones and criteria, the questions to the owner before freezing, and as main deliverable an interactive timeline (one row per theme, release track by version type, filters, details on click). Use to define, resume or revise a quarterly or annual roadmap. Combines with beta-metrics (the metric), semver-batch-workflow (the batches) and agent-team.
 ---
 
-# Roadmap produit pilotée par la valeur
+# Value-driven product roadmap
 
-Méthode de William Derue (GitHub : WillIsback) pour fabriquer la roadmap annuelle d'un
-produit, quel que soit le domaine. La timeline part du gabarit `assets/timeline.html`
-(données d'exemple fictives).
+Method by William Derue (GitHub: WillIsback) to build a product's annual roadmap,
+whatever the domain. The timeline starts from the template `assets/timeline.html`
+(fictional example data).
 
-Deux livrables, dans cet ordre d'importance :
+Two deliverables, in this order of importance:
 
-1. **La timeline interactive** : la roadmap se lit d'un coup d'œil. C'est elle que le
-   propriétaire regarde ; un long document se lit mal.
-2. **Le document de référence** : le détail (constats, objectifs, leviers, epics,
-   questions), pour qui veut creuser. Il nourrit la timeline, il ne la remplace pas.
+1. **The interactive timeline**: the roadmap reads at a glance. It is what the
+   owner looks at; a long document reads poorly.
+2. **The reference document**: the details (findings, goals, levers, epics,
+   questions), for whoever wants to dig. It feeds the timeline, it does not replace it.
 
-Rien n'est figé avant les réponses du propriétaire (§9).
+Reply to the user and write both deliverables, timeline labels included, in the user's language.
+Nothing is frozen before the owner's answers (§9).
 
-## 1. État des lieux
+## 1. Current state
 
-Partir de l'existant, jamais d'une page blanche. Lire, dans chaque dépôt du produit :
+Start from what exists, never from a blank page. Read, in each repository of the product:
 
-- releases et tags (date, cadence réelle, dernière version), `CHANGELOG` ou page Versions ;
-- PR ouvertes, epics et issues ouvertes, milestones (souvent absents : le noter) ;
-- la documentation publique : limites connues, mesures publiées, principes du produit ;
-- les décisions laissées au propriétaire dans les PR de ménage ;
-- la mémoire du projet et les livrables précédents (deck, notes).
+- releases and tags (date, actual cadence, latest version), `CHANGELOG` or Versions page;
+- open PRs, epics and open issues, milestones (often missing: note it);
+- public documentation: known limits, published measurements, product principles;
+- decisions left to the owner in cleanup PRs;
+- project memory and previous deliverables (deck, notes).
 
-En sortir : un tableau des releases passées (date · version · ce qui a changé), la liste
-de ce qui est en cours, et les limites publiées. Chaque chiffre est vérifié dans le dépôt.
+Output: a table of past releases (date · version · what changed), the list
+of work in progress, and the published limits. Every number is checked in the repository.
 
-## 2. Boussole : une seule métrique de valeur
+## 2. Compass: a single value metric
 
-La roadmap sert la promesse du produit, mesurée par **un comportement observable**, pas
-par de l'usage ni des traces techniques (pour la trouver : skill `beta-metrics`).
+The roadmap serves the product's promise, measured by **an observable behavior**, not
+by usage or technical traces (to find it: skill `beta-metrics`).
 
-- Mesure avant / après l'intervention, rapportée à un volume (ex. erreurs pour 1 000 actions).
-- Toujours comparée à des **témoins** (éléments non encore travaillés chez la même
-  personne, idéalement tirés au sort) : sans témoin, une baisse ne prouve rien.
-- Un tableau d'objectifs : objectif · mesure · cible proposée · échéance. Les cibles sont
-  des **propositions à valider**, à confirmer après le premier bilan.
-- Les contraintes non négociables du produit (ex. « aucune étape imposée dans le geste principal »)
-  sont écrites comme contraintes, pas comme objectifs.
+- Measure before / after the intervention, normalized by volume (e.g. errors per 1,000 actions).
+- Always compared with **controls** (items not yet worked on for the same
+  person, ideally randomly drawn): without a control, a drop proves nothing.
+- A goals table: goal · measure · proposed target · deadline. Targets are
+  **proposals to validate**, to confirm after the first review.
+- The product's non-negotiable constraints (e.g. "no forced step in the main action")
+  are written as constraints, not as goals.
 
-## 3. Thèmes
+## 3. Themes
 
-Cinq thèmes au plus, chacun avec son « pourquoi » et son contenu envisagé. Les premiers
-portent la boussole (prouver l'effet, étendre la valeur) ; les suivants la rendent
-possible ou l'élargissent (distribution, fiabilité et version 1.0, outillage et hygiène).
-Une ligne « Hors roadmap » dit ce qu'on ne fera pas, et pourquoi.
+Five themes at most, each with its "why" and its planned content. The first ones
+carry the compass (prove the effect, extend the value); the next ones make it
+possible or widen it (distribution, reliability and version 1.0, tooling and hygiene).
+An "Out of roadmap" line says what will not be done, and why.
 
-## 4. Volet de valeur, composant par composant
+## 4. Value section, component by component
 
-Une section complète sur ce qui crée la valeur du produit (son volet métier) :
+A full section on what creates the product's value (its domain side):
 
-- **Ce qui est en place** : mécanique · principe · pour quels cas.
-- **Leviers dans l'application** : levier · ce qui change pour l'utilisateur · comment on
-  juge qu'il marche · trimestre.
-- **Leviers dans le composant technique** (moteur, API, modèle) : ce qu'il fournit · ce que
-  l'application en tire · trimestre. Chercher le levier qui débloque les autres (souvent :
-  que le composant signale les réussites, pas seulement les erreurs).
-- **Pistes sans engagement**.
-- **Règle de décision** : un levier n'est gardé que s'il fait mieux que les témoins.
+- **What is in place**: mechanism · principle · for which cases.
+- **Levers in the application**: lever · what changes for the user · how we
+  judge it works · quarter.
+- **Levers in the technical component** (engine, API, model): what it provides · what
+  the application gets from it · quarter. Look for the lever that unlocks the others (often:
+  the component reports successes, not only errors).
+- **Uncommitted leads**.
+- **Decision rule**: a lever is kept only if it does better than the controls.
 
-## 5. Epics du propriétaire
+## 5. Owner's epics
 
-Le propriétaire ajoute ses epics (distribution, déploiement en entreprise, intégrations).
-Pour chacun : ce que l'utilisateur obtient · points à traiter (techniques, sécurité, vie
-privée, documentation) · mesure de réussite · trimestre. Si sa liste semble incomplète
-(puce vide), le dire et lui demander la suite.
+The owner adds their epics (distribution, enterprise deployment, integrations).
+For each: what the user gets · points to handle (technical, security, privacy,
+documentation) · success measure · quarter. If their list looks incomplete
+(empty bullet), say so and ask for the rest.
 
-## 6. Cadence et hygiène du code
+## 6. Cadence and code hygiene
 
-- **Une release au moins tous les 5 à 10 jours** : lots d'une à trois issues ; si rien
-  n'est prêt au 10e jour, publier un correctif ou un lot de ménage. Les gates de CI ne
-  bougent pas (`semver-batch-workflow`).
-- **Code sans appel** : passe CodeGraph à chaque lot (symboles sans appelant), complétée
-  par `knip` ou `cargo machete` ; tout élément listé est retiré ou justifié dans la PR. Un
-  code déprécié porte sa version de retrait.
-- **Taille du code** : le développement par agents produit trop. Tableau par zone (lignes
-  actuelles · cible de fin d'année), données métier comptées à part, tests sans plafond.
-  Chaque PR affiche l'écart par zone ; un lot sur quatre est un lot de ménage ; fichiers
-  sous la limite du projet ; l'agent relit son diff pour le raccourcir avant la revue.
+- **A release at least every 5 to 10 days**: batches of one to three issues; if nothing
+  is ready by day 10, publish a fix or a cleanup batch. CI gates do not
+  move (`semver-batch-workflow`).
+- **Uncalled code**: a CodeGraph pass every batch (symbols with no caller), completed
+  by `knip` or `cargo machete`; every listed item is removed or justified in the PR.
+  Deprecated code carries its removal version.
+- **Code size**: agent-driven development produces too much. Table per zone (current
+  lines · end-of-year target), domain data counted apart, no cap on tests.
+  Each PR shows the delta per zone; one batch in four is a cleanup batch; files
+  under the project's limit; the agent rereads its diff to shorten it before review.
 
-## 7. Plan de versions et jalons
+## 7. Version plan and milestones
 
-- Lister **chaque release de l'année** : date · version · thème · ce qu'elle livre. Ordre
-  semver respecté ; une seule major prévue en général (la 1.0, derrière son jalon).
-- **Vérifier la cadence par un script** avant de publier : aucun écart hors de 5 à 10 jours,
-  y compris depuis la fin de l'année précédente et jusqu'à la fin de l'année.
-- **Chantiers** : thème · nom · début · fin · version qui le livre (ou aucune, s'il court
-  sans release propre, comme une campagne de mesure ou une règle d'hygiène permanente).
-- **Jalons** de fin de trimestre, chacun avec un critère vérifiable (ex. « écart d'au moins
-  30 points avec les témoins ») et ce qui se passe s'il n'est pas atteint.
+- List **every release of the year**: date · version · theme · what it ships. Semver
+  order respected; usually a single major planned (1.0, behind its milestone).
+- **Check the cadence with a script** before publishing: no gap outside 5 to 10 days,
+  including from the end of the previous year and up to the end of the year.
+- **Workstreams**: theme · name · start · end · version that ships it (or none, if it runs
+  without its own release, like a measurement campaign or a permanent hygiene rule).
+- End-of-quarter **milestones**, each with a verifiable criterion (e.g. "gap of at least
+  30 points with the controls") and what happens if it is not met.
 
-## 8. La timeline interactive
+## 8. The interactive timeline
 
-Partir de `assets/timeline.html` et remplacer ses données (tableaux `TH`, `R`, `C`, `G`,
-`Q`, commentés en tête du script) ainsi que le titre et le chapeau.
+Start from `assets/timeline.html` and replace its data (arrays `TH`, `R`, `C`, `G`,
+`Q`, commented at the top of the script) as well as the title and intro.
 
-- **Titre = le constat** (ex. « 40 releases, une tous les 5 à 10 jours, et la 1.0 en
-  septembre »), chiffres clés dessous (releases, minor, patch, major, écart maximal).
-- **Une ligne par thème**, couleur propre ; chaque chantier est un trait sous son nom, qui
-  finit sur la release qui le livre, version accolée au nom ; pointillés si pas de release.
-  Les libellés ne sont jamais tronqués : les chantiers se répartissent sur plusieurs
-  sous-lignes selon la largeur de leur libellé.
-- **Piste des releases** : point = patch, cercle = minor, losange = major.
-- **Trimestres** en bandes alternées, **jalons** en losanges noirs avec ligne pointillée.
-- **Interactions** : filtres par thème et par type de version, survol = résumé, clic sur
-  release, chantier ou jalon = panneau de détail (date, écart avec la précédente,
-  chantiers livrés).
-- Lisible en clair et en sombre, défilement horizontal propre sur téléphone.
-- Vérifier le rendu (capture large, sombre, étroite) avant de publier ; publier en
-  artefact et donner le lien. Garder une copie de la source dans les fichiers du projet.
+- **Title = the finding** (e.g. "40 releases, one every 5 to 10 days, and 1.0 in
+  September"), key numbers below (releases, minor, patch, major, longest gap).
+- **One row per theme**, own color; each workstream is a bar under its name, which
+  ends on the release that ships it, version next to the name; dashed if no release.
+  Labels are never truncated: workstreams spread over sub-rows by label width.
+- **Release track**: dot = patch, circle = minor, diamond = major.
+- **Quarters** as alternating bands, **milestones** as black diamonds with a dashed line.
+- **Interactions**: filters by theme and by version type, hover = summary, click on a
+  release, workstream or milestone = detail panel (date, gap with the previous one,
+  workstreams shipped).
+- Readable in light and dark, clean horizontal scrolling on phones.
+- Check the rendering (wide, dark, narrow screenshots) before publishing; publish as
+  an artifact and give the link. Keep a copy of the source in the project files.
 
-## 9. Questions avant de figer
+## 9. Questions before freezing
 
-- Une **carte de décision** pour le seul arbitrage qui change le cap (ex. « quel axe au
-  premier trimestre ? »), avec une option recommandée.
-- Les autres questions en liste à cocher dans le document : temps disponible, échéances
-  externes, nombre de testeurs, points d'entrée prioritaires, date et condition de la 1.0,
-  réalisme des cibles, modèle économique.
-- Chaque réponse est reportée dans le document, la timeline et la mémoire du projet.
+- A **decision card** for the one trade-off that changes the course (e.g. "which focus in
+  the first quarter?"), with a recommended option.
+- The other questions as a checklist in the document: available time, external
+  deadlines, number of testers, priority entry points, date and condition for 1.0,
+  realism of the targets, business model.
+- Each answer is carried over into the document, the timeline and the project memory.
 
-## Livrables
+## Deliverables
 
-- Timeline interactive publiée (artefact) et sa source.
-- Document de référence (constat, boussole, thèmes, volet de valeur, epics, cadence et
-  hygiène, trimestres, hors roadmap, questions).
-- Décisions du propriétaire consignées dans la mémoire du projet.
-- Ensuite, les lots se livrent avec `semver-batch-workflow`.
+- Interactive timeline published (artifact) and its source.
+- Reference document (findings, compass, themes, value section, epics, cadence and
+  hygiene, quarters, out of roadmap, questions).
+- Owner's decisions recorded in the project memory.
+- Then, batches ship with `semver-batch-workflow`.
