@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lance tous les tests du dépôt ; code de sortie non nul si l'un échoue.
+# Runs every repository test; non-zero exit code if any fails.
 cd "$(dirname "$0")" || exit 1
 status=0
 for t in test_*.sh; do
