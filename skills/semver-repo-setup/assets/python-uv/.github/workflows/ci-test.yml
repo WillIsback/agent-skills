@@ -1,9 +1,9 @@
-# Workflow : Tests
-# - pytest (unitaires, sans réseau : LLM et embeddings simulés), si du Python change.
+# Workflow: Tests
+# - pytest (unit, no network: LLM and embeddings mocked), if Python changes.
 # >>> docker
-# - Image Docker construite SANS publication, si le Dockerfile ou les dépendances
-#   changent : valide le build en relisant le cache de couches écrit par la
-#   release sur main (les PR lisent ce cache, elles ne l'écrivent pas).
+# - Docker image built WITHOUT publishing, if the Dockerfile or dependencies
+#   change: validates the build by reading the layer cache written by the
+#   release on main (PRs read this cache, they do not write it).
 # <<< docker
 name: ci-test
 
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   changes:
-    name: Fichiers modifiés
+    name: Changed files
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -31,13 +31,13 @@ jobs:
       docker: ${{ steps.diff.outputs.docker }}
       # <<< docker
     steps:
-      - name: Checkout du code
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Détecter les changements
+      - name: Detect changes
         id: diff
         shell: bash
         env:
@@ -63,22 +63,22 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Checkout du code
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Installer uv (cache des dépendances)
+      - name: Install uv (dependency cache)
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: "0.13.7"
           enable-cache: true
           cache-dependency-glob: uv.lock
 
-      - name: Dépendances (lockfile vérifié)
+      - name: Dependencies (lockfile checked)
         run: uv sync --locked
 
-      - name: Tests unitaires et couverture
+      - name: Unit tests and coverage
         run: uv run pytest -m "not integration"
 
   # >>> docker
@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - name: Checkout du code
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -97,7 +97,7 @@ jobs:
       - name: Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Build de l'image (sans publication, cache de la release)
+      - name: Build image (no publish, release cache)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .

@@ -1,61 +1,61 @@
 name: Refactoring
-description: Amélioration du code existant sans changement fonctionnel
+description: Improve existing code without functional change
 title: "refactor: "
 labels: ["type:refactor"]
 assignees: []
 body:
   - type: markdown
     attributes:
-      value: "Le refactoring vise à améliorer la qualité, la lisibilité, la maintenabilité ou les performances du code sans en modifier le comportement observable."
+      value: "Refactoring improves code quality, readability, maintainability or performance without changing its observable behavior."
 
   - type: textarea
     id: debt
     attributes:
-      label: Dette constatée
-      description: Problème identifié (lien fichier/ligne, complexité cyclomatique, duplication, etc.)
-      placeholder: "`src/module.py:42` — logique dupliquée sur 3 branches"
+      label: Observed debt
+      description: Identified problem (file/line link, cyclomatic complexity, duplication, etc.)
+      placeholder: "`src/module.py:42` — logic duplicated across 3 branches"
     validations:
       required: true
 
   - type: textarea
     id: goal
     attributes:
-      label: Objectif du refactoring
-      description: Résultat attendu en termes de qualité
-      placeholder: "Réduire la complexité cyclomatique de 15 à 5, extraire la logique métier du contrôleur"
+      label: Refactoring goal
+      description: Expected quality outcome
+      placeholder: "Reduce cyclomatic complexity from 15 to 5, extract business logic from the controller"
     validations:
       required: true
 
   - type: dropdown
     id: strategy
     attributes:
-      label: Stratégie
-      description: Approche de refactoring envisagée
+      label: Strategy
+      description: Planned refactoring approach
       options:
-        - strangler pattern (remplacement progressif)
-        - big-bang (réécriture complète dans une PR)
-        - incrémental (plusieurs PRs)
+        - strangler pattern (gradual replacement)
+        - big-bang (full rewrite in one PR)
+        - incremental (several PRs)
     validations:
       required: true
 
   - type: textarea
     id: parity
     attributes:
-      label: Parité de comportement
-      description: Comment garantissez-vous que le comportement fonctionnel reste identique ?
-      placeholder: "Tests d'intégration existants, golden files, snapshot testing, exit code comparé…"
+      label: Behavior parity
+      description: How do you ensure functional behavior stays identical?
+      placeholder: "Existing integration tests, golden files, snapshot testing, compared exit codes..."
     validations:
       required: true
 
   - type: textarea
     id: regression
     attributes:
-      label: Plan de non-régression
-      description: Tests, recette, monitoring post-déploiement
+      label: Regression plan
+      description: Tests, acceptance testing, post-deployment monitoring
       placeholder: |
-        - [ ] Tests unitaires des modules impactés
-        - [ ] Tests d'intégration (même coverage)
-        - [ ] Comparaison des sorties sur un jeu de données connu
+        - [ ] Unit tests of affected modules
+        - [ ] Integration tests (same coverage)
+        - [ ] Output comparison on a known dataset
     validations:
       required: true
 
@@ -66,10 +66,10 @@ body:
   - type: dropdown
     id: splittable
     attributes:
-      label: Cette issue est-elle scindable en plusieurs branches/PR ?
-      description: Modélise Le travail peut être réparti sur plusieurs branches puis PR
+      label: Can this issue be split into several branches/PRs?
+      description: Whether the work can be spread over several branches, then PRs
       options:
-        - "Non, une seule PR suffit"
-        - "Oui, plusieurs branches/PR sont nécessaires"
+        - "No, a single PR is enough"
+        - "Yes, several branches/PRs are needed"
     validations:
       required: true

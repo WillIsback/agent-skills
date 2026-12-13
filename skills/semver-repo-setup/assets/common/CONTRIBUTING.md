@@ -1,59 +1,59 @@
-# Contribuer
+# Contributing
 
-## Flux de travail
+## Workflow
 
-Le dépôt suit le workflow « lots de version semver »
-([skill `semver-batch-workflow`](https://github.com/WillIsback/agent-skills)) :
+The repo follows the "semver version batches" workflow
+([`semver-batch-workflow` skill](https://github.com/WillIsback/agent-skills)):
 
-1. Une **issue** par changement (modèles : bug, feature, refactor, docs, chore) ; les
-   epics regroupent les user stories en sous-issues.
-2. Les issues sont regroupées en **lots** (milestones), un lot = la prochaine version,
-   traités dans l'ordre **patch → minor → major**.
-3. Branche de lot `<type>/<version>` (ex. `feat/0.2.0`) créée depuis `main`.
-4. Chaque issue sur une sous-branche `<type>/<version>-<tâche>`, fusionnée dans la
-   branche de lot par `<type>: merge <type>/<version>-<tâche> (#N)`.
-5. Lot complet (et preflight si nécessaire) → **une PR vers `main`** suivant le
-   [modèle de PR](.github/PULL_REQUEST_TEMPLATE.md). Jamais de merge direct sur `main`.
-6. Gates vertes → merge → release automatique avec le bump approprié.
+1. One **issue** per change (templates: bug, feature, refactor, docs, chore); epics
+   group user stories as sub-issues.
+2. Issues are grouped into **batches** (milestones), one batch = the next version,
+   handled in the order **patch → minor → major**.
+3. Batch branch `<type>/<version>` (e.g. `feat/0.2.0`) created from `main`.
+4. Each issue on a sub-branch `<type>/<version>-<task>`, merged into the batch branch
+   with `<type>: merge <type>/<version>-<task> (#N)`.
+5. Batch complete (and preflight if needed) → **one PR to `main`** following the
+   [PR template](.github/PULL_REQUEST_TEMPLATE.md). Never merge directly on `main`.
+6. Gates green → merge → automatic release with the right bump.
 
-Titre de PR et commits au format **Conventional Commits**. Seuls `feat` (minor),
-`fix`/`perf` (patch) et `!` (major) déclenchent une release.
+PR title and commits in **Conventional Commits** format. Only `feat` (minor),
+`fix`/`perf` (patch) and `!` (major) trigger a release.
 
 ## Board
 
-https://github.com/users/__OWNER__/projects/__PROJECT_NUMBER__ — colonnes Backlog → Planifié →
-En cours → Intégré au lot → Fait. `Closes #N` ne ferme l'issue qu'au merge du lot sur `main`.
+https://github.com/users/__OWNER__/projects/__PROJECT_NUMBER__ — columns Backlog → Planned →
+In progress → In batch → Done. `Closes #N` closes the issue only when the batch merges into `main`.
 
-## Gates de CI (PR vers `main`)
+## CI gates (PR to `main`)
 
-Chaque gate ne s'exécute que si les fichiers qui la concernent changent (un job ignoré
-compte comme réussi pour la protection de branche).
+Each gate runs only if its files change (a skipped job counts as passed for branch
+protection).
 
-| Workflow | Vérifie |
+| Workflow | Checks |
 |---|---|
 __GATES_ROWS__
-| `ci-security` | Dependency Review (licences), registre d'exceptions, Trivy, Gitleaks |
-| `ci-traceability` | issue référencée, type de PR, cohérence semver |
-| Aikido | app GitHub Aikido (SAST, secrets, dépendances) |
+| `ci-security` | Dependency Review (licenses), exceptions registry, Trivy, Gitleaks |
+| `ci-traceability` | referenced issue, PR type, semver consistency |
+| Aikido | Aikido GitHub app (SAST, secrets, dependencies) |
 
-## Release (push sur `main`)
+## Release (push to `main`)
 
-| Étape | Rôle |
+| Step | Role |
 |---|---|
-| `detect` | bump semver depuis les commits depuis le dernier tag |
-| `gate-version-consistency` | tag inexistant et supérieur au précédent |
+| `detect` | semver bump from the commits since the last tag |
+| `gate-version-consistency` | tag does not exist and is higher than the previous one |
 <!-- >>> docker -->
-| `image` | image Docker construite **une fois**, scannée (Trivy), publiée sur GHCR, attestée |
+| `image` | Docker image built **once**, scanned (Trivy), pushed to GHCR, attested |
 <!-- <<< docker -->
-| `publish` | tag `vX.Y.Z` + GitHub Release (changelog) |
+| `publish` | `vX.Y.Z` tag + GitHub Release (changelog) |
 
-Lint, tests, CodeQL et SCA ne sont pas rejoués : ils ont tourné sur la PR de lot.
+Lint, tests, CodeQL and SCA are not replayed: they ran on the batch PR.
 
 ### Preflight
 
-Nécessaire seulement si un job de la release n'est pas couvert par la CI de PR.
+Needed only if a release job is not covered by the PR CI.
 
-## Vérifications locales
+## Local checks
 
 ```bash
 __LOCAL_CHECKS__
@@ -61,12 +61,12 @@ __LOCAL_CHECKS__
 
 ## Secrets
 
-- Local : `.env` (jamais commité, modèle `.env.example`).
-- CI : secrets de dépôt ; `RELEASE_TOKEN` optionnel (jeton à grain fin Contents +
-  Workflows en écriture, voir `release.yml`).
+- Local: `.env` (never committed, template `.env.example`).
+- CI: repo secrets; optional `RELEASE_TOKEN` (fine-grained token with Contents +
+  Workflows write, see `release.yml`).
 
-## Exceptions de sécurité
+## Security exceptions
 
-Une alerte acceptée temporairement est inscrite dans `.github/security-exceptions.yml`
-(justification, auteur, date d'expiration) et reportée dans `.trivyignore`. Une exception
-expirée fait échouer la CI.
+A temporarily accepted alert goes into `.github/security-exceptions.yml`
+(justification, author, expiry date) and is copied into `.trivyignore`. An expired
+exception fails the CI.

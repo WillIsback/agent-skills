@@ -1,6 +1,6 @@
-# Workflow : Traçabilité
-# Vérifie que la PR est adossée à une issue, que son type est valide et que
-# l'impact semver déclaré est cohérent avec le titre.
+# Workflow: Traceability
+# Checks that the PR is backed by an issue, that its type is valid and that
+# the declared semver impact matches the title.
 name: ci-traceability
 
 on:
@@ -20,28 +20,28 @@ permissions:
 jobs:
   ci-traceability:
     name: ci-traceability
-    # Dependabot n'adosse pas ses PR à une issue : traçabilité non applicable.
+    # Dependabot does not back its PRs with an issue: traceability not applicable.
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Vérifier la référence aux issues
+      - name: Check issue references
         shell: bash
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           set -euo pipefail
-          # Patterns acceptés : Closes #N, Related to #N, Task: #N
+          # Accepted patterns: Closes #N, Related to #N, Task: #N
           if printf '%s' "$PR_BODY" | grep -qE '(Closes|Related to|Task:)\s+#[0-9]+'; then
-            echo "✅ Issue(s) référencée(s) :"
+            echo "✅ Referenced issue(s):"
             printf '%s' "$PR_BODY" | grep -oE '(Closes|Related to|Task:)\s+#[0-9]+'
           else
-            echo "❌ Aucune référence d'issue dans le corps de la PR."
-            echo "   Obligation : au moins une ligne 'Closes #...', 'Related to #...' ou 'Task: #...'"
+            echo "❌ No issue reference in the PR body."
+            echo "   Required: at least one 'Closes #...', 'Related to #...' or 'Task: #...' line"
             exit 1
           fi
 
-      - name: Vérifier le type de la PR
+      - name: Check PR type
         shell: bash
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -50,13 +50,13 @@ jobs:
           TYPE=$(printf '%s' "$PR_TITLE" | sed -n 's/^\([a-z]*\).*/\1/p')
           VALID_TYPES="feat fix refactor docs chore test perf ci build revert"
           if echo "$VALID_TYPES" | grep -qw "$TYPE"; then
-            echo "✅ Type '$TYPE' valide."
+            echo "✅ Type '$TYPE' is valid."
           else
-            echo "❌ Type '$TYPE' non reconnu. Types valides : $VALID_TYPES"
+            echo "❌ Type '$TYPE' not recognized. Valid types: $VALID_TYPES"
             exit 1
           fi
 
-      - name: Vérifier la cohérence semver
+      - name: Check semver consistency
         shell: bash
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
@@ -67,16 +67,16 @@ jobs:
           if printf '%s' "$PR_BODY" | grep -q '\- \[x\] .*Patch'; then DECLARED_BUMP="patch"
           elif printf '%s' "$PR_BODY" | grep -q '\- \[x\] .*Minor'; then DECLARED_BUMP="minor"
           elif printf '%s' "$PR_BODY" | grep -q '\- \[x\] .*Major'; then DECLARED_BUMP="major"
-          elif printf '%s' "$PR_BODY" | grep -q '\- \[x\] .*Aucune release'; then DECLARED_BUMP="none"
+          elif printf '%s' "$PR_BODY" | grep -q '\- \[x\] .*No release'; then DECLARED_BUMP="none"
           fi
           INFERRED_BUMP="none"
           if printf '%s' "$PR_TITLE" | grep -qE '^[a-z]+(\(.+\))?!:'; then INFERRED_BUMP="major"
           elif printf '%s' "$PR_TITLE" | grep -qE '^feat'; then INFERRED_BUMP="minor"
           elif printf '%s' "$PR_TITLE" | grep -qE '^(fix|perf)'; then INFERRED_BUMP="patch"
           fi
-          echo "Bump déclaré : ${DECLARED_BUMP:-non spécifié} — inféré du titre : $INFERRED_BUMP"
+          echo "Declared bump: ${DECLARED_BUMP:-not specified} — inferred from title: $INFERRED_BUMP"
           if [ -n "$DECLARED_BUMP" ] && [ "$DECLARED_BUMP" != "$INFERRED_BUMP" ]; then
-            echo "⚠️  Incohérence semver (alerte non bloquante) : la release utilise les commits de main."
+            echo "⚠️  Semver mismatch (non-blocking warning): the release uses main's commits."
           else
-            echo "✅ Cohérence semver vérifiée."
+            echo "✅ Semver consistency checked."
           fi

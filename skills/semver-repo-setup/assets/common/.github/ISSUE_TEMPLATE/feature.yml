@@ -1,49 +1,49 @@
-name: Demande de fonctionnalité
-description: Suggérer une idée ou une nouvelle fonctionnalité pour le projet
+name: Feature request
+description: Suggest an idea or a new feature for the project
 title: "feat: "
 labels: ["type:feature"]
 assignees: []
 body:
   - type: markdown
     attributes:
-      value: "Décrivez la fonctionnalité souhaitée. Plus c'est précis, plus vite elle pourra être implémentée."
+      value: "Describe the desired feature. The more precise, the faster it can be implemented."
 
   - type: textarea
     id: problem
     attributes:
-      label: Problème utilisateur
-      description: Quel besoin ou quelle difficulté rencontre l'utilisateur ?
-      placeholder: "En tant que <rôle>, je souhaite <objectif> afin de <bénéfice>."
+      label: User problem
+      description: What need or difficulty does the user face?
+      placeholder: "As a <role>, I want <goal> so that <benefit>."
     validations:
       required: true
 
   - type: textarea
     id: solution
     attributes:
-      label: Solution proposée
-      description: Décrivez la solution que vous imaginez
+      label: Proposed solution
+      description: Describe the solution you have in mind
     validations:
       required: true
 
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives envisagées
-      description: Autres solutions ou contournements considérés
+      label: Alternatives considered
+      description: Other solutions or workarounds considered
     validations:
       required: false
 
   - type: textarea
     id: scope
     attributes:
-      label: Périmètre / Hors-périmètre
-      description: Ce qui est inclus et ce qui ne l'est pas dans cette demande
+      label: In scope / Out of scope
+      description: What is and is not included in this request
       placeholder: |
-        **Dans le périmètre** :
+        **In scope**:
         - Point A
         - Point B
 
-        **Hors-périmètre** :
+        **Out of scope**:
         - Point C
     validations:
       required: true
@@ -51,23 +51,23 @@ body:
   - type: textarea
     id: acceptance
     attributes:
-      label: Critère d'acceptation mesurable
-      description: Comment saura-t-on que la fonctionnalité est terminée et fonctionnelle ?
+      label: Measurable acceptance criteria
+      description: How will we know the feature is done and working?
       placeholder: |
-        - [ ] L'utilisateur peut X
-        - [ ] Le temps de réponse est < 200 ms
-        - [ ] Les tests de non-régression passent
+        - [ ] The user can X
+        - [ ] Response time is < 200 ms
+        - [ ] Regression tests pass
     validations:
       required: true
 
   - type: dropdown
     id: breaking
     attributes:
-      label: Impact breaking ?
-      description: Cette fonctionnalité nécessite-t-elle un changement cassant (version majeure) ?
+      label: Breaking impact?
+      description: Does this feature need a breaking change (major version)?
       options:
-        - "Non (mineure / patch)"
-        - "Oui (breaking change — version majeure)"
+        - "No (minor / patch)"
+        - "Yes (breaking change — major version)"
     validations:
       required: true
 
@@ -78,10 +78,10 @@ body:
   - type: dropdown
     id: splittable
     attributes:
-      label: Cette issue est-elle scindable en plusieurs branches/PR ?
-      description: Modélise Le travail peut être réparti sur plusieurs branches puis PR
+      label: Can this issue be split into several branches/PRs?
+      description: Whether the work can be spread over several branches, then PRs
       options:
-        - "Non, une seule PR suffit"
-        - "Oui, plusieurs branches/PR sont nécessaires"
+        - "No, a single PR is enough"
+        - "Yes, several branches/PRs are needed"
     validations:
       required: true

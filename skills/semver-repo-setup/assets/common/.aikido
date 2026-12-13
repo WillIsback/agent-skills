@@ -1,5 +1,5 @@
-# Configuration Aikido (lue à chaque scan, y compris les contrôles de PR).
-# Chemins comparés par sous-chaîne, sans jokers. Toute exclusion est justifiée ici ;
-# Gitleaks (ci-security) continue de couvrir les fichiers exclus.
+# Aikido configuration (read on every scan, PR checks included).
+# Paths matched by substring, no wildcards. Every exclusion is justified here;
+# Gitleaks (ci-security) still covers the excluded files.
 exclude:
   paths: []

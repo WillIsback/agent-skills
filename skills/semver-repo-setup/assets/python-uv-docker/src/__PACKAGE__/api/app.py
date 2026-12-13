@@ -1,4 +1,4 @@
-"""Application FastAPI."""
+"""FastAPI application."""
 
 from fastapi import FastAPI
 
@@ -9,5 +9,5 @@ app = FastAPI(title="__TITLE__", version=__version__, description="__DESCRIPTION
 
 @app.get("/health", tags=["ops"])
 def health() -> dict[str, str]:
-    """Sonde de vivacité : état et version déployée."""
+    """Liveness probe: status and deployed version."""
     return {"status": "ok", "version": __version__}

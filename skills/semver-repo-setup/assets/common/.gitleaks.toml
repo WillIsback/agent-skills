@@ -1,4 +1,4 @@
-# Configuration Gitleaks : règles par défaut + exclusions justifiées.
+# Gitleaks configuration: default rules + justified exclusions.
 title = "__TITLE__"
 
 [extend]

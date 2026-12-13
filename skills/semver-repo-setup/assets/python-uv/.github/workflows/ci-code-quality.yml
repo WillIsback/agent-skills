@@ -1,6 +1,6 @@
-# Workflow : Qualité du code
-# Python (ruff, mypy, lockfile) seulement si du Python ou ses dépendances
-# changent ; titre de PR, actionlint et zizmor sur chaque PR (< 1 min).
+# Workflow: Code quality
+# Python (ruff, mypy, lockfile) only if Python code or its dependencies
+# change; PR title, actionlint and zizmor on every PR (< 1 min).
 name: ci-code-quality
 
 on:
@@ -18,19 +18,19 @@ permissions:
 
 jobs:
   changes:
-    name: Fichiers modifiés
+    name: Changed files
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       python: ${{ steps.diff.outputs.python }}
     steps:
-      - name: Checkout du code
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Détecter les changements Python
+      - name: Detect Python changes
         id: diff
         shell: bash
         env:
@@ -52,28 +52,28 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Checkout du code
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Installer uv (cache des dépendances)
+      - name: Install uv (dependency cache)
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: "0.13.7"
           enable-cache: true
           cache-dependency-glob: uv.lock
 
-      - name: Dépendances (lockfile vérifié)
+      - name: Dependencies (lockfile checked)
         run: uv sync --locked
 
       - name: Lint (ruff)
         run: uv run ruff check --output-format=github .
 
-      - name: Formatage (ruff)
+      - name: Format (ruff)
         run: uv run ruff format --check .
 
-      - name: Typage (mypy)
+      - name: Type check (mypy)
         run: uv run mypy
 
   meta:
@@ -85,12 +85,12 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - name: Checkout du code
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Lint du titre de PR (Conventional Commits)
+      - name: Lint PR title (Conventional Commits)
         shell: bash
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -98,16 +98,16 @@ jobs:
           set -euo pipefail
           PATTERN='^(feat|fix|refactor|docs|test|chore|perf|ci|build|revert)(\(.+\))?!?: .+'
           if ! printf '%s' "$PR_TITLE" | grep -qE "$PATTERN"; then
-            echo "❌ Titre non conforme à Conventional Commits : $PR_TITLE"
+            echo "❌ Title does not follow Conventional Commits: $PR_TITLE"
             exit 1
           fi
-          echo "✅ Titre de PR valide."
+          echo "✅ PR title is valid."
 
-      - name: Lint des workflows GitHub (actionlint)
+      - name: Lint GitHub workflows (actionlint)
         shell: bash
         run: |
           set -euo pipefail
-          # Binaire épinglé (v1.7.12) et vérifié par empreinte SHA-256.
+          # Pinned binary (v1.7.12), verified by SHA-256 checksum.
           ACTIONLINT_VERSION=1.7.12
           ACTIONLINT_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
           TEMP_DIR=$(mktemp -d)
@@ -119,18 +119,18 @@ jobs:
           "$TEMP_DIR/actionlint" -color
           rm -rf "$TEMP_DIR"
 
-      - name: Installer uv (pour zizmor)
+      - name: Install uv (for zizmor)
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: "0.13.7"
 
-      - name: Analyse de sécurité des workflows (zizmor)
+      - name: Workflow security analysis (zizmor)
         id: zizmor
         continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
-          # Bloquant à partir de la sévérité « high » ; exceptions justifiées dans .github/zizmor.yml.
+          # Blocking from "high" severity; justified exceptions in .github/zizmor.yml.
           uvx --no-build zizmor@1.31.0 --min-severity high --format sarif .github/workflows > zizmor.sarif
 
       - name: Upload SARIF zizmor
@@ -140,8 +140,8 @@ jobs:
           sarif_file: zizmor.sarif
           category: "zizmor"
 
-      - name: Échouer si zizmor signale un problème de sévérité élevée
+      - name: Fail if zizmor reports a high-severity issue
         if: steps.zizmor.outcome == 'failure'
         run: |
-          echo "❌ zizmor a signalé au moins un problème de sévérité « high »."
+          echo "❌ zizmor reported at least one \"high\" severity issue."
           exit 1
