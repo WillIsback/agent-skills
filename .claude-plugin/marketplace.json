@@ -12,7 +12,7 @@
     {
       "name": "willisback-skills",
       "source": "./",
-      "description": "Skills d'agent de WillIsback : workflow par lots semver, mise en place de dépôt, équipe d'agents (orchestrateur/builder/testeur), swarm d'audit de sécurité SecOps avec rapport juridique, orchestration de projets OpenClassrooms et oral blanc de soutenance, cadrage d'une bêta de test centrée sur la promesse de valeur, roadmap annuelle pilotée par la valeur avec timeline interactive, réduction de codebase. Les neuf skills sont embarqués dans skills/."
+      "description": "Skills d'agent de WillIsback : workflow par lots semver, mise en place de dépôt, équipe d'agents (orchestrateur/builder/testeur), swarm d'audit de sécurité SecOps avec rapport juridique, orchestration de projets OpenClassrooms et oral blanc de soutenance, cadrage d'une bêta de test centrée sur la promesse de valeur, roadmap annuelle pilotée par la valeur avec timeline interactive, réduction de codebase, synchronisation d'upgrades entre deux codebases. Les dix skills sont embarqués dans skills/."
     }
   ]
 }

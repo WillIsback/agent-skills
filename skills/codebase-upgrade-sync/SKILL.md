@@ -1,0 +1,107 @@
+---
+name: codebase-upgrade-sync
+description: Synchronisation d'upgrades entre deux codebases proches (même pile, briques communes) selon la méthode de William (WillIsback) — veille croisée qui ne scanne ni ne compare jamais tout. Init (ou reset) avec l'utilisateur : il décrit en langage naturel les briques à synchroniser, l'agent les reformule et enquête de façon ciblée par chemins et mots-clés ; sinon un scan global borné propose des briques candidates. Puis surveillance silencieuse du seul périmètre retenu : diffs backend depuis le dernier passage, captures et comparaison visuelle des écrans équivalents côté frontend, problèmes ouverts communs. Seules les suggestions sont publiées (correctif à porter, divergence, problème commun), datées, numérotées et versionnées dans un registre en artefact lisible par les deux projets. À utiliser pour « init », « reset », un passage de veille, ou quand on demande ce que l'une des deux codebases devrait reprendre de l'autre.
+---
+
+# Synchronisation d'upgrades entre deux codebases
+
+Méthode de William Derue (GitHub : WillIsback) pour que deux codebases proches profitent
+l'une de l'autre : un correctif, une montée de dépendance ou une amélioration d'écran faite
+d'un côté est repérée et proposée de l'autre. On appelle les dépôts **A** et **B**.
+
+Principe : **ne jamais tout scanner ni tout comparer**. Seul le périmètre choisi à l'init
+est lu ; la surveillance ne dit rien ; seules les suggestions sortent, dans le registre.
+
+## Vocabulaire et fichiers
+
+- **Brique** : une fonction commune aux deux codebases (ex. « client HTTP de l'API »,
+  « écran de réglages »). Elle a un nom, un type (`backend` ou `frontend`), des chemins et
+  des mots-clés **dans chaque dépôt**, et pour le frontend la liste des écrans équivalents.
+- **Périmètre** : la liste des briques, dans `perimetre.yml` (gabarit
+  `assets/perimetre.yml`), avec les **curseurs** : dernier commit vu dans A et dans B.
+- **Registre** : les suggestions et les problèmes communs, publiés en artefact (page,
+  document partagé ou fichier d'un dépôt tiers) que les deux projets peuvent lire.
+
+`perimetre.yml` et la source du registre vivent ensemble, hors des deux dépôts surveillés
+(fichiers d'un projet commun ou dépôt tiers), pour qu'aucun des deux n'en soit propriétaire.
+
+## 1. Init (ou reset)
+
+Déclenché par « init », « reset » ou l'absence de `perimetre.yml`. Reset repart de zéro sur
+le périmètre et les curseurs, mais **garde le registre** (son historique fait foi).
+
+1. **Cadre** : URL et branche suivie de A et de B, lieu du registre, rythme des passages
+   (ex. quotidien, ou à chaque release). Demander, ne pas deviner.
+2. **Question clé** : « Sais-tu déjà quelles briques tu veux synchroniser ? »
+   - **Oui** : l'utilisateur les décrit avec ses mots. L'agent **reformule** chaque brique
+     (nom, type, ce qu'elle fait), puis **enquête de façon ciblée** : `git ls-files` et
+     `git grep -l -i` des mots-clés donnés, lecture des seuls fichiers trouvés, dans A puis
+     dans B. Il propose pour chaque brique les chemins et mots-clés de chaque côté, avec ce
+     qu'il a trouvé (« client HTTP : `src/api/` dans A, `app/net/client.ts` dans B »), et
+     signale une brique introuvable d'un côté au lieu de l'inventer.
+   - **Non** : **scan global borné**, sans lire le code : arborescence sur deux ou trois
+     niveaux, manifestes (dépendances communes et leurs versions), noms de modules, routes,
+     écrans et fichiers de configuration. En sortir au plus une dizaine de briques
+     candidates classées par recouvrement, et laisser l'utilisateur choisir.
+3. **Frontend** : pour chaque brique d'écran, lister les écrans équivalents (route ou
+   chemin de navigation, état de départ, taille de fenêtre) et comment lancer chaque
+   application pour la capture.
+4. **Validation** : montrer le périmètre en tableau (brique · type · A · B · mots-clés) ;
+   l'utilisateur corrige ; écrire `perimetre.yml` avec les curseurs au commit de tête de
+   chaque branche suivie. Pas de suggestion à l'init : la veille commence au passage suivant.
+
+## 2. Surveillance (silencieuse)
+
+À chaque passage, sur le seul périmètre :
+
+1. `git fetch`, puis pour chaque dépôt et chaque brique :
+   `git log --oneline <curseur>..<branche> -- <chemins>` et
+   `git log -i --grep=<mot-clé> <curseur>..<branche>` (commits hors chemins qui en parlent).
+   Rien d'autre n'est lu. Si une brique a bougé de plus de quelques centaines de lignes,
+   lire les messages et les fichiers touchés avant le diff complet.
+2. **Backend** : pour chaque changement, regarder si l'autre dépôt a le même code, le même
+   défaut ou déjà le correctif (lecture des seuls chemins de la brique de l'autre côté).
+3. **Frontend** : seulement si une brique d'écran a changé, capturer les écrans équivalents
+   des deux applications dans le même état et à la même taille, les comparer côte à côte
+   et décrire l'écart (libellé, état vide, erreur, accessibilité, mise en page).
+4. **Problèmes communs** : issues ouvertes des deux dépôts filtrées par les mots-clés du
+   périmètre ; un même symptôme des deux côtés devient une entrée du registre.
+5. Avancer les curseurs.
+
+**Silence** : aucun message, commentaire, issue ni PR dans A ou B, aucun compte rendu du
+passage. Un passage sans suggestion ne laisse que des curseurs avancés.
+
+## 3. Suggestion
+
+Une suggestion n'est écrite que si elle est **concrète et vérifiée** : le changement existe
+d'un côté, l'autre ne l'a pas (vérifié dans son code), et il s'y applique. Pas de « à
+surveiller », pas de doublon : une suggestion écartée ne revient qu'avec un fait nouveau.
+
+| Champ | Contenu |
+|---|---|
+| N° et date | `S-012`, date du passage |
+| Brique · sens | `client HTTP` · A → B, B → A, ou commun |
+| Nature | correctif à porter · montée de version · divergence de contrat · problème commun · écart d'écran |
+| Constat | ce qui a changé, avec liens (commits, PR, issues, captures) |
+| Piste | ce qu'il faudrait faire dans le dépôt cible, fichiers visés, effort (S/M/L) |
+| Statut | nouvelle · retenue · écartée (motif) · faite (lien) |
+
+Un statut passe à « faite » quand le passage suivant voit le correctif dans le dépôt cible.
+
+## 4. Registre versionné
+
+- **Version du registre** à chaque publication : minor pour de nouvelles suggestions,
+  patch pour un changement de statut. Date de publication en tête.
+- En tête : suggestions ouvertes par brique et par sens ; puis la table complète ; puis le
+  registre des problèmes communs ; en bas, le journal des versions (version · date · ce qui
+  a changé).
+- Publier au même endroit à chaque version (même lien pour les deux projets) et garder la
+  source à côté de `perimetre.yml`. Les statuts décidés par les équipes y sont reportés.
+
+## Règles
+
+- Lecture seule sur A et B : le skill propose, chaque projet décide et porte dans son
+  propre workflow (ex. une issue par suggestion retenue, via `semver-batch-workflow`).
+- Hors périmètre, rien n'est lu ; une brique qui manque se demande par un « init » ou un
+  ajout explicite de l'utilisateur, pas par un élargissement silencieux.
+- Données réelles d'utilisateurs exclues des captures et du registre.

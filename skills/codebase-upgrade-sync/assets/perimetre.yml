@@ -1,0 +1,21 @@
+# Périmètre de synchronisation (exemple fictif) — skill codebase-upgrade-sync.
+# Écrit à l'init, relu à chaque passage ; seuls ces chemins et mots-clés sont surveillés.
+depots:
+  A: { url: https://github.com/exemple/atelier-notes, branche: main, curseur: 3f2c1a9 }
+  B: { url: https://github.com/exemple/carnet-bureau, branche: main, curseur: b81e07d }
+registre: https://exemple.org/registre-sync   # lien unique lu par les deux projets
+rythme: quotidien
+
+briques:
+  - nom: client HTTP de l'API
+    type: backend
+    A: { chemins: [src/api/], mots_cles: [timeout, retry, 429] }
+    B: { chemins: [app/net/client.ts], mots_cles: [timeout, retry, 429] }
+
+  - nom: écran de réglages
+    type: frontend
+    A: { chemins: [src/ui/settings/], mots_cles: [settings] }
+    B: { chemins: [app/views/preferences/], mots_cles: [preferences] }
+    ecrans:
+      - { A: /settings, B: /preferences, etat: premier lancement, taille: 1280x800 }
+      - { A: /settings#serveur, B: /preferences/server, etat: serveur injoignable, taille: 1280x800 }
