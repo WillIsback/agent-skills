@@ -1,6 +1,6 @@
 ---
 name: codebase-upgrade-sync
-description: Synchronisation d'upgrades entre deux codebases proches (même pile, briques communes) selon la méthode de William (WillIsback) — veille croisée qui ne scanne ni ne compare jamais tout. Init (ou reset) avec l'utilisateur : il décrit en langage naturel les briques à synchroniser, l'agent les reformule et enquête de façon ciblée par chemins et mots-clés ; sinon un scan global borné propose des briques candidates. Puis surveillance silencieuse du seul périmètre retenu : diffs backend depuis le dernier passage, captures et comparaison visuelle des écrans équivalents côté frontend, problèmes ouverts communs. Seules les suggestions sont publiées (correctif à porter, divergence, problème commun), datées, numérotées et versionnées dans un registre en artefact lisible par les deux projets. À utiliser pour « init », « reset », un passage de veille, ou quand on demande ce que l'une des deux codebases devrait reprendre de l'autre.
+description: Synchronisation d'upgrades entre deux codebases proches (méthode de William, WillIsback) : veille croisée qui ne scanne ni ne compare jamais tout. Init (ou reset) avec l'utilisateur : il décrit en langage naturel les briques à synchroniser, l'agent les reformule et enquête de façon ciblée par chemins et mots-clés ; sinon un scan global borné propose des briques candidates. Puis surveillance silencieuse du seul périmètre retenu : diffs backend depuis le dernier passage, captures et comparaison visuelle des écrans équivalents côté frontend, CI qualité et sécurité alignée sur la meilleure des deux, problèmes ouverts communs. Seules les suggestions sont publiées (correctif à porter, divergence, problème commun), datées, numérotées et versionnées dans un registre en artefact lisible par les deux projets. À utiliser pour « init », « reset », un passage de veille, ou quand on demande ce que l'une des deux codebases devrait reprendre de l'autre.
 ---
 
 # Synchronisation d'upgrades entre deux codebases
@@ -15,8 +15,11 @@ est lu ; la surveillance ne dit rien ; seules les suggestions sortent, dans le r
 ## Vocabulaire et fichiers
 
 - **Brique** : une fonction commune aux deux codebases (ex. « client HTTP de l'API »,
-  « écran de réglages »). Elle a un nom, un type (`backend` ou `frontend`), des chemins et
-  des mots-clés **dans chaque dépôt**, et pour le frontend la liste des écrans équivalents.
+  « écran de réglages »). Elle a un nom, un type (`backend`, `frontend` ou `outillage`),
+  des chemins et des mots-clés **dans chaque dépôt**, et pour le frontend la liste des
+  écrans équivalents. Une brique `outillage` (CI, contrôle qualité, sécurité, dépendances)
+  vise l'**harmonisation** : même pile et mêmes contrôles des deux côtés, au niveau du
+  meilleur des deux.
 - **Périmètre** : la liste des briques, dans `perimetre.yml` (gabarit
   `assets/perimetre.yml`), avec les **curseurs** : dernier commit vu dans A et dans B.
 - **Registre** : les suggestions et les problèmes communs, publiés en artefact (page,
@@ -48,7 +51,9 @@ le périmètre et les curseurs, mais **garde le registre** (son historique fait 
    application pour la capture.
 4. **Validation** : montrer le périmètre en tableau (brique · type · A · B · mots-clés) ;
    l'utilisateur corrige ; écrire `perimetre.yml` avec les curseurs au commit de tête de
-   chaque branche suivie. Pas de suggestion à l'init : la veille commence au passage suivant.
+   chaque branche suivie. Pas de suggestion à l'init, sauf pour une brique `outillage` :
+   le tableau des écarts (contrôle · A · B · état de l'art) devient les premières
+   suggestions, car l'écart initial est justement ce qu'il faut combler.
 
 ## 2. Surveillance (silencieuse)
 
@@ -64,9 +69,12 @@ le périmètre et les curseurs, mais **garde le registre** (son historique fait 
 3. **Frontend** : seulement si une brique d'écran a changé, capturer les écrans équivalents
    des deux applications dans le même état et à la même taille, les comparer côte à côte
    et décrire l'écart (libellé, état vide, erreur, accessibilité, mise en page).
-4. **Problèmes communs** : issues ouvertes des deux dépôts filtrées par les mots-clés du
+4. **Outillage** : si un dépôt ajoute ou durcit un contrôle, suggérer le même à l'autre.
+   Une fois par mois au plus, vérifier sur le web que les deux restent à l'état de l'art
+   (nouvel outil, outil abandonné, nouvelle règle de la plateforme d'hébergement).
+5. **Problèmes communs** : issues ouvertes des deux dépôts filtrées par les mots-clés du
    périmètre ; un même symptôme des deux côtés devient une entrée du registre.
-5. Avancer les curseurs.
+6. Avancer les curseurs.
 
 **Silence** : aucun message, commentaire, issue ni PR dans A ou B, aucun compte rendu du
 passage. Un passage sans suggestion ne laisse que des curseurs avancés.
@@ -81,7 +89,7 @@ surveiller », pas de doublon : une suggestion écartée ne revient qu'avec un f
 |---|---|
 | N° et date | `S-012`, date du passage |
 | Brique · sens | `client HTTP` · A → B, B → A, ou commun |
-| Nature | correctif à porter · montée de version · divergence de contrat · problème commun · écart d'écran |
+| Nature | correctif à porter · montée de version · divergence de contrat · problème commun · écart d'écran · contrôle manquant |
 | Constat | ce qui a changé, avec liens (commits, PR, issues, captures) |
 | Piste | ce qu'il faudrait faire dans le dépôt cible, fichiers visés, effort (S/M/L) |
 | Statut | nouvelle · retenue · écartée (motif) · faite (lien) |
