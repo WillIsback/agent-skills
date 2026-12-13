@@ -1,142 +1,138 @@
 ---
 name: codebase-upgrade-sync
-description: Synchronisation d'upgrades entre deux codebases proches (méthode de William, WillIsback) : veille croisée qui ne scanne ni ne compare jamais tout. Init (ou reset) avec l'utilisateur : il décrit en langage naturel les briques à synchroniser, l'agent les reformule et enquête de façon ciblée par chemins et mots-clés ; sinon un scan global borné propose des briques candidates. Puis surveillance silencieuse du seul périmètre retenu : diffs backend depuis le dernier passage, captures et comparaison visuelle des écrans équivalents côté frontend, CI qualité et sécurité alignée sur la meilleure des deux, problèmes ouverts communs. Seules les suggestions sont publiées (correctif à porter, divergence, problème commun), datées, numérotées et versionnées dans un registre en artefact lisible par les deux projets. À utiliser pour « init », « reset », un passage de veille, ou quand on demande ce que l'une des deux codebases devrait reprendre de l'autre.
+description: Upgrade synchronization between two related codebases (William's method, WillIsback) - cross-watch that never scans or compares everything. Init (or reset) with the user - they describe in plain words the building blocks to keep in sync, the agent restates them and investigates narrowly by paths and keywords; otherwise a bounded global scan proposes candidate blocks. Then silent watch of the chosen scope only, triggered by each release - backend diffs, screenshots and visual comparison of equivalent screens, quality and security CI aligned on the better of the two, shared open issues, comparative study when one block is built differently on each side. Only suggestions are published (fix to port, version bump, contract drift, shared problem, missing check), dated, numbered and versioned in an artifact both projects can read. Use for "init", "reset", a watch pass, or when asked what one codebase should take from the other.
 ---
 
-# Synchronisation d'upgrades entre deux codebases
+# Upgrade synchronization between two codebases
 
-Méthode de William Derue (GitHub : WillIsback) pour que deux codebases proches profitent
-l'une de l'autre : un correctif, une montée de dépendance ou une amélioration d'écran faite
-d'un côté est repérée et proposée de l'autre. On appelle les dépôts **A** et **B**.
+Method by William Derue (GitHub: WillIsback) so that two related codebases benefit from
+each other: a fix, a dependency bump or a screen improvement made on one side is spotted
+and proposed to the other. The repositories are called **A** and **B**.
 
-Principe : **ne jamais tout scanner ni tout comparer**. Seul le périmètre choisi à l'init
-est lu ; la surveillance ne dit rien ; seules les suggestions sortent, dans le registre.
+Principle: **never scan or compare everything**. Only the scope chosen at init is read;
+the watch is silent; only suggestions come out, in the register.
 
-## Vocabulaire et fichiers
+## Vocabulary and files
 
-- **Brique** : une fonction commune aux deux codebases (ex. « client HTTP de l'API »,
-  « écran de réglages »). Elle a un nom, un type (`backend`, `frontend` ou `outillage`),
-  des chemins et des mots-clés **dans chaque dépôt**, et pour le frontend la liste des
-  écrans équivalents. Une brique `outillage` (CI, contrôle qualité, sécurité, dépendances)
-  vise l'**harmonisation** : même pile et mêmes contrôles des deux côtés, au niveau du
-  meilleur des deux.
-- **Divergence structurelle** : une même brique résolue autrement de chaque côté (autre
-  langage, autre couche, autre bibliothèque). Statut : `à étudier`, `assumée` (motif), ou
-  `convergence` (n° de la suggestion qui la porte).
-- **Périmètre** : la liste des briques et des divergences, dans `perimetre.yml` (gabarit
-  `assets/perimetre.yml`), avec les **curseurs** : dernier commit vu dans A et dans B.
-- **Registre** : les suggestions et les problèmes communs, publiés en artefact (page,
-  document partagé ou fichier d'un dépôt tiers) que les deux projets peuvent lire.
+- **Block**: a feature shared by both codebases (e.g. "API HTTP client", "settings
+  screen"). It has a name, a type (`backend`, `frontend` or `tooling`), paths and keywords
+  **in each repository**, and for the frontend the list of equivalent screens. A `tooling`
+  block (CI, quality checks, security, dependencies) aims at **alignment**: same stack and
+  same checks on both sides, at the level of the better of the two.
+- **Structural divergence**: one block solved differently on each side (another language,
+  layer or library). Status: `to study`, `accepted` (reason), or `converge` (number of the
+  suggestion that carries it).
+- **Scope**: the list of blocks and divergences, in `scope.yml` (template
+  `assets/scope.yml`), with the **cursors**: last release or commit seen in A and in B.
+- **Register**: suggestions and shared problems, published as an artifact (page, shared
+  document or file in a third repository) that both projects can read.
 
-`perimetre.yml` et la source du registre vivent ensemble, hors des deux dépôts surveillés
-(fichiers d'un projet commun ou dépôt tiers), pour qu'aucun des deux n'en soit propriétaire.
+`scope.yml` and the register source live together, outside both watched repositories
+(files of a shared project or a third repository), so that neither of them owns them.
 
-## 1. Init (ou reset)
+## 1. Init (or reset)
 
-Déclenché par « init », « reset » ou l'absence de `perimetre.yml`. Reset repart de zéro sur
-le périmètre et les curseurs, mais **garde le registre** (son historique fait foi).
+Triggered by "init", "reset" or a missing `scope.yml`. Reset starts over on the scope and
+cursors but **keeps the register** (its history is the record).
 
-1. **Cadre** : URL et branche suivie de A et de B, lieu du registre, déclencheur des
-   passages (recommandé : chaque release de A ou de B ; sinon un rythme fixe). Demander,
-   ne pas deviner.
-2. **Question clé** : « Sais-tu déjà quelles briques tu veux synchroniser ? »
-   - **Oui** : l'utilisateur les décrit avec ses mots. L'agent **reformule** chaque brique
-     (nom, type, ce qu'elle fait), puis **enquête de façon ciblée** : `git ls-files` et
-     `git grep -l -i` des mots-clés donnés, lecture des seuls fichiers trouvés, dans A puis
-     dans B. Il propose pour chaque brique les chemins et mots-clés de chaque côté, avec ce
-     qu'il a trouvé (« client HTTP : `src/api/` dans A, `app/net/client.ts` dans B »), et
-     signale une brique introuvable d'un côté au lieu de l'inventer. Une brique résolue
-     autrement de chaque côté est notée en divergence structurelle `à étudier`.
-   - **Non** : **scan global borné**, sans lire le code : arborescence sur deux ou trois
-     niveaux, manifestes (dépendances communes et leurs versions), noms de modules, routes,
-     écrans et fichiers de configuration. En sortir au plus une dizaine de briques
-     candidates classées par recouvrement, et laisser l'utilisateur choisir.
-3. **Frontend** : pour chaque brique d'écran, lister les écrans équivalents (route ou
-   chemin de navigation, état de départ, taille de fenêtre) et comment lancer chaque
-   application pour la capture.
-4. **Validation** : montrer le périmètre en tableau (brique · type · A · B · mots-clés) ;
-   l'utilisateur corrige ; écrire `perimetre.yml` avec les curseurs au commit de tête de
-   chaque branche suivie. Pas de suggestion à l'init, sauf pour une brique `outillage` :
-   le tableau des écarts (contrôle · A · B · état de l'art) devient les premières
-   suggestions, car l'écart initial est justement ce qu'il faut combler.
+1. **Frame**: URL and tracked branch of A and B, register location, pass trigger
+   (recommended: each release of A or B; otherwise a fixed rhythm). Ask, do not guess.
+2. **Key question**: "Do you already know which blocks you want to keep in sync?"
+   - **Yes**: the user describes them in their own words. The agent **restates** each
+     block (name, type, what it does), then **investigates narrowly**: `git ls-files` and
+     `git grep -l -i` on the given keywords, reading only the files found, in A then in B.
+     For each block it proposes paths and keywords on each side, with what it found
+     ("HTTP client: `src/api/` in A, `app/net/client.ts` in B"), and reports a block it
+     cannot find on one side instead of making it up. A block solved differently on each
+     side is recorded as a structural divergence `to study`.
+   - **No**: **bounded global scan**, without reading the code: directory tree two or three
+     levels deep, manifests (shared dependencies and their versions), module, route and
+     screen names, configuration files. Output at most ten candidate blocks ranked by
+     overlap, and let the user choose.
+3. **Frontend**: for each screen block, list the equivalent screens (route or navigation
+   path, starting state, window size) and how to launch each application for capture.
+4. **Validation**: show the scope as a table (block · type · A · B · keywords); the user
+   corrects it; write `scope.yml` with cursors at the latest release (or head commit) of
+   each tracked branch. No suggestion at init, except for a `tooling` block: the gap
+   table (check · A · B · state of the art) becomes the first suggestions, since the
+   initial gap is exactly what must be closed.
 
-## 2. Surveillance (silencieuse)
+## 2. Watch (silent)
 
-À chaque passage, sur le seul périmètre :
+On each pass, on the scope only:
 
-1. **Filtre** : `git fetch --tags`. Déclenché par une release, comparer son tag au tag
-   précédent : `git diff -M --name-status <tag-1>..<tag>`, croisé avec les chemins du
-   périmètre. Aucun fichier du périmètre touché : avancer le curseur, rien d'autre. Sinon,
-   l'enquête porte sur les seuls fichiers du périmètre modifiés dans la release, plus
-   `git log -i --grep=<mot-clé> <tag-1>..<tag>` (commits qui en parlent ailleurs). En
-   rythme fixe, même chose entre le curseur et la tête de branche. Un fichier du périmètre
-   renommé ou déplacé : corriger son chemin dans `perimetre.yml` si le renommage est sans
-   ambiguïté, sinon le signaler dans le registre (« périmètre à revoir »). Si une brique a bougé de plus de quelques centaines de lignes,
-   lire les messages et les fichiers touchés avant le diff complet.
-2. **Backend** : pour chaque changement, regarder si l'autre dépôt a le même code, le même
-   défaut ou déjà le correctif (lecture des seuls chemins de la brique de l'autre côté).
-3. **Frontend** : seulement si une brique d'écran a changé, capturer les écrans équivalents
-   des deux applications dans le même état et à la même taille, les comparer côte à côte
-   et décrire l'écart (libellé, état vide, erreur, accessibilité, mise en page).
-4. **Outillage** : si un dépôt ajoute ou durcit un contrôle, suggérer le même à l'autre.
-   Une fois par mois au plus, vérifier sur le web que les deux restent à l'état de l'art
-   (nouvel outil, outil abandonné, nouvelle règle de la plateforme d'hébergement).
-5. **Divergence structurelle** : une brique `à étudier` qui bouge déclenche l'étude
-   comparative (§ 3 bis) ; une divergence `assumée` n'est réétudiée que sur fait nouveau
-   (ex. le besoin applicatif qui la justifiait change).
-6. **Problèmes communs** : issues ouvertes des deux dépôts filtrées par les mots-clés du
-   périmètre ; un même symptôme des deux côtés devient une entrée du registre.
-7. Avancer les curseurs.
+1. **Filter**: `git fetch --tags`. When triggered by a release, compare its tag with the
+   previous one: `git diff -M --name-status <prev-tag>..<tag>`, intersected with the
+   scope paths. No scope file touched: move the cursor, nothing else. Otherwise the
+   investigation covers only the scope files changed in the release, plus
+   `git log -i --grep=<keyword> <prev-tag>..<tag>` (commits that mention them elsewhere).
+   With a fixed rhythm, same thing between the cursor and the branch head. A scope file
+   renamed or moved: fix its path in `scope.yml` if the rename is unambiguous, otherwise
+   flag it in the register ("scope to review"). If a block changed by more than a few
+   hundred lines, read the messages and touched files before the full diff.
+2. **Backend**: for each change, check whether the other repository has the same code,
+   the same defect, or already the fix (reading only the block's paths on the other side).
+3. **Frontend**: only if a screen block changed, capture the equivalent screens of both
+   applications in the same state and size, compare them side by side and describe the
+   gap (wording, empty state, error, accessibility, layout).
+4. **Tooling**: if one repository adds or hardens a check, suggest the same to the other.
+   At most once a month, check on the web that both remain state of the art (new tool,
+   abandoned tool, new rule from the hosting platform).
+5. **Structural divergence**: a `to study` block that moves triggers the comparative
+   study (§ 3b); an `accepted` divergence is re-studied only on a new fact (e.g. the
+   application need that justified it changes).
+6. **Shared problems**: open issues of both repositories filtered by the scope keywords;
+   the same symptom on both sides becomes a register entry.
+7. Move the cursors.
 
-**Silence** : aucun message, commentaire, issue ni PR dans A ou B, aucun compte rendu du
-passage. Un passage sans suggestion ne laisse que des curseurs avancés.
+**Silence**: no message, comment, issue or PR in A or B, no pass report. A pass without
+suggestion leaves only moved cursors.
 
 ## 3. Suggestion
 
-Une suggestion n'est écrite que si elle est **concrète et vérifiée** : le changement existe
-d'un côté, l'autre ne l'a pas (vérifié dans son code), et il s'y applique. Pas de « à
-surveiller », pas de doublon : une suggestion écartée ne revient qu'avec un fait nouveau.
+A suggestion is written only if it is **concrete and verified**: the change exists on one
+side, the other side lacks it (checked in its code), and it applies there. No "keep an eye
+on", no duplicates: a rejected suggestion comes back only with a new fact.
 
-| Champ | Contenu |
+| Field | Content |
 |---|---|
-| N° et date | `S-012`, date du passage |
-| Brique · sens | `client HTTP` · A → B, B → A, ou commun |
-| Nature | correctif à porter · montée de version · divergence de contrat · problème commun · écart d'écran · contrôle manquant · étude comparative |
-| Constat | ce qui a changé, avec liens (commits, PR, issues, captures) |
-| Piste | ce qu'il faudrait faire dans le dépôt cible, fichiers visés, effort (S/M/L) |
-| Statut | nouvelle · retenue · écartée (motif) · faite (lien) |
+| No. and date | `S-012`, date of the pass |
+| Block · direction | `HTTP client` · A → B, B → A, or shared |
+| Nature | fix to port · version bump · contract drift · shared problem · screen gap · missing check · comparative study |
+| Finding | what changed, with links (commits, PR, issues, captures) |
+| Lead | what to do in the target repository, files concerned, effort (S/M/L) |
+| Status | new · accepted · rejected (reason) · done (link) |
 
-Un statut passe à « faite » quand le passage suivant voit le correctif dans le dépôt cible.
+A status becomes "done" when the next pass sees the fix in the target repository.
 
-## 3 bis. Étude comparative
+## 3b. Comparative study
 
-Pour une divergence structurelle, avant toute suggestion de portage :
+For a structural divergence, before any porting suggestion:
 
-- les deux solutions en une phrase chacune, avec leurs chemins ;
-- pour et contre de chacune : sécurité, fiabilité, performances, maintenance, taille du
-  code, et surtout le **besoin applicatif** qui a pu motiver le choix ;
-- conclusion, l'une des deux : **convergence** (sens, comment, étapes, effort ; elle
-  devient une ou plusieurs suggestions) ou **écart assumé** (motif en une phrase, reporté
-  dans `perimetre.yml`). Même assumé, un correctif du comportement commun (codes
-  d'erreur, messages, délais) reste portable et se suggère normalement.
+- both solutions in one sentence each, with their paths;
+- pros and cons of each: security, reliability, performance, maintenance, code size, and
+  above all the **application need** that may have driven the choice;
+- conclusion, one of two: **converge** (direction, how, steps, effort; it becomes one or
+  more suggestions) or **accepted gap** (reason in one sentence, recorded in
+  `scope.yml`). Even when accepted, a fix to the shared behaviour (error codes, messages,
+  timeouts) remains portable and is suggested as usual.
 
-L'étude est publiée dans le registre (nature « étude comparative ») ; le propriétaire
-tranche, l'agent reporte sa décision dans le statut de la divergence.
+The study is published in the register (nature "comparative study"); the owner decides,
+the agent records the decision in the divergence status.
 
-## 4. Registre versionné
+## 4. Versioned register
 
-- **Version du registre** à chaque publication : minor pour de nouvelles suggestions,
-  patch pour un changement de statut. Date de publication en tête.
-- En tête : suggestions ouvertes par brique et par sens ; puis la table complète ; puis le
-  registre des problèmes communs ; en bas, le journal des versions (version · date · ce qui
-  a changé).
-- Publier au même endroit à chaque version (même lien pour les deux projets) et garder la
-  source à côté de `perimetre.yml`. Les statuts décidés par les équipes y sont reportés.
+- **Register version** on each publication: minor for new suggestions, patch for a
+  status change. Publication date at the top.
+- At the top: open suggestions by block and direction; then the full table; then the
+  shared-problem register; at the bottom, the version log (version · date · what changed).
+- Publish at the same place every time (same link for both projects) and keep the source
+  next to `scope.yml`. Statuses decided by the teams are recorded there.
 
-## Règles
+## Rules
 
-- Lecture seule sur A et B : le skill propose, chaque projet décide et porte dans son
-  propre workflow (ex. une issue par suggestion retenue, via `semver-batch-workflow`).
-- Hors périmètre, rien n'est lu ; une brique qui manque se demande par un « init » ou un
-  ajout explicite de l'utilisateur, pas par un élargissement silencieux.
-- Données réelles d'utilisateurs exclues des captures et du registre.
+- Read-only on A and B: the skill proposes, each project decides and ports through its own
+  workflow (e.g. one issue per accepted suggestion, via `semver-batch-workflow`).
+- Outside the scope nothing is read; a missing block is added through an "init" or an
+  explicit request from the user, never by silently widening the scope.
+- No real user data in captures or in the register.
