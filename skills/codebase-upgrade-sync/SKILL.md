@@ -20,7 +20,10 @@ est lu ; la surveillance ne dit rien ; seules les suggestions sortent, dans le r
   écrans équivalents. Une brique `outillage` (CI, contrôle qualité, sécurité, dépendances)
   vise l'**harmonisation** : même pile et mêmes contrôles des deux côtés, au niveau du
   meilleur des deux.
-- **Périmètre** : la liste des briques, dans `perimetre.yml` (gabarit
+- **Divergence structurelle** : une même brique résolue autrement de chaque côté (autre
+  langage, autre couche, autre bibliothèque). Statut : `à étudier`, `assumée` (motif), ou
+  `convergence` (n° de la suggestion qui la porte).
+- **Périmètre** : la liste des briques et des divergences, dans `perimetre.yml` (gabarit
   `assets/perimetre.yml`), avec les **curseurs** : dernier commit vu dans A et dans B.
 - **Registre** : les suggestions et les problèmes communs, publiés en artefact (page,
   document partagé ou fichier d'un dépôt tiers) que les deux projets peuvent lire.
@@ -33,15 +36,17 @@ est lu ; la surveillance ne dit rien ; seules les suggestions sortent, dans le r
 Déclenché par « init », « reset » ou l'absence de `perimetre.yml`. Reset repart de zéro sur
 le périmètre et les curseurs, mais **garde le registre** (son historique fait foi).
 
-1. **Cadre** : URL et branche suivie de A et de B, lieu du registre, rythme des passages
-   (ex. quotidien, ou à chaque release). Demander, ne pas deviner.
+1. **Cadre** : URL et branche suivie de A et de B, lieu du registre, déclencheur des
+   passages (recommandé : chaque release de A ou de B ; sinon un rythme fixe). Demander,
+   ne pas deviner.
 2. **Question clé** : « Sais-tu déjà quelles briques tu veux synchroniser ? »
    - **Oui** : l'utilisateur les décrit avec ses mots. L'agent **reformule** chaque brique
      (nom, type, ce qu'elle fait), puis **enquête de façon ciblée** : `git ls-files` et
      `git grep -l -i` des mots-clés donnés, lecture des seuls fichiers trouvés, dans A puis
      dans B. Il propose pour chaque brique les chemins et mots-clés de chaque côté, avec ce
      qu'il a trouvé (« client HTTP : `src/api/` dans A, `app/net/client.ts` dans B »), et
-     signale une brique introuvable d'un côté au lieu de l'inventer.
+     signale une brique introuvable d'un côté au lieu de l'inventer. Une brique résolue
+     autrement de chaque côté est notée en divergence structurelle `à étudier`.
    - **Non** : **scan global borné**, sans lire le code : arborescence sur deux ou trois
      niveaux, manifestes (dépendances communes et leurs versions), noms de modules, routes,
      écrans et fichiers de configuration. En sortir au plus une dizaine de briques
@@ -59,10 +64,14 @@ le périmètre et les curseurs, mais **garde le registre** (son historique fait 
 
 À chaque passage, sur le seul périmètre :
 
-1. `git fetch`, puis pour chaque dépôt et chaque brique :
-   `git log --oneline <curseur>..<branche> -- <chemins>` et
-   `git log -i --grep=<mot-clé> <curseur>..<branche>` (commits hors chemins qui en parlent).
-   Rien d'autre n'est lu. Si une brique a bougé de plus de quelques centaines de lignes,
+1. **Filtre** : `git fetch --tags`. Déclenché par une release, comparer son tag au tag
+   précédent : `git diff -M --name-status <tag-1>..<tag>`, croisé avec les chemins du
+   périmètre. Aucun fichier du périmètre touché : avancer le curseur, rien d'autre. Sinon,
+   l'enquête porte sur les seuls fichiers du périmètre modifiés dans la release, plus
+   `git log -i --grep=<mot-clé> <tag-1>..<tag>` (commits qui en parlent ailleurs). En
+   rythme fixe, même chose entre le curseur et la tête de branche. Un fichier du périmètre
+   renommé ou déplacé : corriger son chemin dans `perimetre.yml` si le renommage est sans
+   ambiguïté, sinon le signaler dans le registre (« périmètre à revoir »). Si une brique a bougé de plus de quelques centaines de lignes,
    lire les messages et les fichiers touchés avant le diff complet.
 2. **Backend** : pour chaque changement, regarder si l'autre dépôt a le même code, le même
    défaut ou déjà le correctif (lecture des seuls chemins de la brique de l'autre côté).
@@ -72,9 +81,12 @@ le périmètre et les curseurs, mais **garde le registre** (son historique fait 
 4. **Outillage** : si un dépôt ajoute ou durcit un contrôle, suggérer le même à l'autre.
    Une fois par mois au plus, vérifier sur le web que les deux restent à l'état de l'art
    (nouvel outil, outil abandonné, nouvelle règle de la plateforme d'hébergement).
-5. **Problèmes communs** : issues ouvertes des deux dépôts filtrées par les mots-clés du
+5. **Divergence structurelle** : une brique `à étudier` qui bouge déclenche l'étude
+   comparative (§ 3 bis) ; une divergence `assumée` n'est réétudiée que sur fait nouveau
+   (ex. le besoin applicatif qui la justifiait change).
+6. **Problèmes communs** : issues ouvertes des deux dépôts filtrées par les mots-clés du
    périmètre ; un même symptôme des deux côtés devient une entrée du registre.
-6. Avancer les curseurs.
+7. Avancer les curseurs.
 
 **Silence** : aucun message, commentaire, issue ni PR dans A ou B, aucun compte rendu du
 passage. Un passage sans suggestion ne laisse que des curseurs avancés.
@@ -89,12 +101,27 @@ surveiller », pas de doublon : une suggestion écartée ne revient qu'avec un f
 |---|---|
 | N° et date | `S-012`, date du passage |
 | Brique · sens | `client HTTP` · A → B, B → A, ou commun |
-| Nature | correctif à porter · montée de version · divergence de contrat · problème commun · écart d'écran · contrôle manquant |
+| Nature | correctif à porter · montée de version · divergence de contrat · problème commun · écart d'écran · contrôle manquant · étude comparative |
 | Constat | ce qui a changé, avec liens (commits, PR, issues, captures) |
 | Piste | ce qu'il faudrait faire dans le dépôt cible, fichiers visés, effort (S/M/L) |
 | Statut | nouvelle · retenue · écartée (motif) · faite (lien) |
 
 Un statut passe à « faite » quand le passage suivant voit le correctif dans le dépôt cible.
+
+## 3 bis. Étude comparative
+
+Pour une divergence structurelle, avant toute suggestion de portage :
+
+- les deux solutions en une phrase chacune, avec leurs chemins ;
+- pour et contre de chacune : sécurité, fiabilité, performances, maintenance, taille du
+  code, et surtout le **besoin applicatif** qui a pu motiver le choix ;
+- conclusion, l'une des deux : **convergence** (sens, comment, étapes, effort ; elle
+  devient une ou plusieurs suggestions) ou **écart assumé** (motif en une phrase, reporté
+  dans `perimetre.yml`). Même assumé, un correctif du comportement commun (codes
+  d'erreur, messages, délais) reste portable et se suggère normalement.
+
+L'étude est publiée dans le registre (nature « étude comparative ») ; le propriétaire
+tranche, l'agent reporte sa décision dans le statut de la divergence.
 
 ## 4. Registre versionné
 

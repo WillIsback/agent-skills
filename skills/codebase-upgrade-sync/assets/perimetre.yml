@@ -4,7 +4,7 @@ depots:
   A: { url: https://github.com/exemple/atelier-notes, branche: main, curseur: 3f2c1a9 }
   B: { url: https://github.com/exemple/carnet-bureau, branche: main, curseur: b81e07d }
 registre: https://exemple.org/registre-sync   # lien unique lu par les deux projets
-rythme: quotidien
+declencheur: release        # chaque release de A ou de B (sinon : quotidien, hebdomadaire)
 
 briques:
   - nom: client HTTP de l'API
@@ -19,3 +19,8 @@ briques:
     ecrans:
       - { A: /settings, B: /preferences, etat: premier lancement, taille: 1280x800 }
       - { A: /settings#serveur, B: /preferences/server, etat: serveur injoignable, taille: 1280x800 }
+
+divergences:
+  - brique: client HTTP de l'API
+    constat: A appelle l'API depuis le processus natif, B depuis l'interface web
+    statut: à étudier          # à étudier | assumée (motif) | convergence (S-xxx)
