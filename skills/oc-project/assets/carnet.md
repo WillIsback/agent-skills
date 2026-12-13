@@ -1,19 +1,19 @@
-# Carnet de soutenance — <projet>
+# Defense notebook (carnet de soutenance) — <project>
 
-> Local (`.oc/carnet.md`), jamais versionné. Alimente la colonne « Notes » de la fiche et
-> le plan de soutenance.
+> Local (`.oc/carnet.md`), never versioned. Feeds the "Notes" column of the
+> self-assessment sheet (fiche d'auto-évaluation) and the defense outline.
 
-## <id : v<X.Y.Z> ou specs> — PR #<n> — <AAAA-MM-JJ>
+## <id: v<X.Y.Z> or specs> — PR #<n> — <YYYY-MM-DD>
 
-| # | Question (fichier / décision visé) | Niveau final | Passé par le mode apprentissage ? |
+| # | Question (targeted file / decision) | Final level | Went through learning mode? |
 |---|---|---|---|
-| 1 | <question> | maîtrisé | <non / oui : sujet travaillé, exercice éventuel> |
+| 1 | <question> | mastered | <no / yes: topic worked on, exercise if any> |
 
-**Points travaillés** : <sujets et ce qui a débloqué, sans recopier les réponses>
+**Topics worked on**: <topics and what unlocked them, without copying the answers>
 
-**Notes pour la fiche** :
-- <indicateur> : <ce que William sait défendre, en une ligne>
+**Notes for the sheet**:
+- <indicator>: <what William can defend, in one line>
 
-<!-- Ligne de porte : à ajouter UNIQUEMENT si toutes les questions sont « maîtrisé »
-     (voir oc-oral-blanc), au format exact
-     « oc-gate: <id> validé <AAAA-MM-JJ> sha:<7 caractères> » entre balises de commentaire. -->
+<!-- Gate line: add ONLY if every question is "mastered"
+     (see oc-oral-blanc), in the exact format
+     "oc-gate: <id> validé <YYYY-MM-DD> sha:<7 characters>" inside comment tags. -->

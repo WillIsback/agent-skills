@@ -2,18 +2,18 @@
 
 __DESCRIPTION__
 
-## Démarrage rapide
+## Quick start
 
 ```bash
 cp .env.example .env
 __DEV_COMMANDS__
 ```
 
-## Contribuer
+## Contributing
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md) (workflow par lots de version, gates de CI,
-release) et le [board](https://github.com/users/__OWNER__/projects/__PROJECT_NUMBER__).
+See [CONTRIBUTING.md](CONTRIBUTING.md) (version batch workflow, CI gates,
+release) and the [board](https://github.com/users/__OWNER__/projects/__PROJECT_NUMBER__).
 
-## Licence
+## License
 
 MIT — __AUTHOR__.

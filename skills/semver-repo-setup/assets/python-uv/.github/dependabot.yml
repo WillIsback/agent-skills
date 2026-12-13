@@ -1,4 +1,4 @@
-# Dependabot — PR groupées hebdomadaires, fusion automatique si les gates sont vertes.
+# Dependabot — weekly grouped PRs, auto-merged when the gates are green.
 ---
 version: 2
 updates:

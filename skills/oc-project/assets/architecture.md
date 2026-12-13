@@ -1,19 +1,19 @@
-# Architecture — <projet>
+# Architecture — <project>
 
-## Composants
+## Components
 ```mermaid
 flowchart LR
-  %% composants du système et leurs dépendances
+  %% system components and their dependencies
 ```
 
-## Séquence du flux principal
+## Main flow sequence
 ```mermaid
 sequenceDiagram
-  %% acteurs et messages du flux principal
+  %% actors and messages of the main flow
 ```
 
-## Déploiement
+## Deployment
 ```mermaid
 flowchart LR
-  %% du push à l'environnement cible : CI, build, registre, déploiement
+  %% from push to the target environment: CI, build, registry, deployment
 ```

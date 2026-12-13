@@ -1,9 +1,9 @@
-# Configuration Gitleaks : règles par défaut + exclusions justifiées.
+# Gitleaks configuration: default rules + justified exclusions.
 title = "__TITLE__"
 
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Lockfiles générés"
+description = "Generated lockfiles"
 paths = ['''uv\.lock''']

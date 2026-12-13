@@ -1,18 +1,18 @@
 name: Documentation
-description: Ajout ou mise à jour de documentation
+description: Add or update documentation
 title: "docs: "
 labels: ["type:docs"]
 assignees: []
 body:
   - type: markdown
     attributes:
-      value: "La documentation est un artefact essentiel du projet. Merci de préciser le périmètre."
+      value: "Documentation is a key project artifact. Please state the scope."
 
   - type: input
     id: document
     attributes:
-      label: Document visé
-      description: Fichier, page ou section concerné(e)
+      label: Target document
+      description: File, page or section concerned
       placeholder: "README.md, docs/api/endpoints.md, CONTRIBUTING.md"
     validations:
       required: true
@@ -20,32 +20,32 @@ body:
   - type: dropdown
     id: doc_type
     attributes:
-      label: Type de documentation
-      description: Nature du document
+      label: Documentation type
+      description: Kind of document
       options:
-        - documentation utilisateur
-        - documentation API / technique
-        - documentation d'architecture
-        - runbook / procédure opérationnelle
-        - autres
+        - user documentation
+        - API / technical documentation
+        - architecture documentation
+        - runbook / operating procedure
+        - other
     validations:
       required: true
 
   - type: textarea
     id: audience
     attributes:
-      label: Public cible
-      description: Qui va lire ce document ?
-      placeholder: "Développeurs, ops, utilisateurs finaux, nouveau contributeur…"
+      label: Target audience
+      description: Who will read this document?
+      placeholder: "Developers, ops, end users, new contributor..."
     validations:
       required: false
 
   - type: textarea
     id: obsolescence
     attributes:
-      label: Obsolescence constatée
-      description: Si la documentation existe déjà, qu'est-ce qui est obsolète ou manquant ?
-      placeholder: "La section X ne reflète plus le comportement de la v2.0, manque un schéma d'architecture."
+      label: Observed obsolescence
+      description: If the documentation already exists, what is outdated or missing?
+      placeholder: "Section X no longer reflects v2.0 behavior; an architecture diagram is missing."
     validations:
       required: false
 
@@ -56,10 +56,10 @@ body:
   - type: dropdown
     id: splittable
     attributes:
-      label: Cette issue est-elle scindable en plusieurs branches/PR ?
-      description: Modélise Le travail peut être réparti sur plusieurs branches puis PR
+      label: Can this issue be split into several branches/PRs?
+      description: Whether the work can be spread over several branches, then PRs
       options:
-        - "Non, une seule PR suffit"
-        - "Oui, plusieurs branches/PR sont nécessaires"
+        - "No, a single PR is enough"
+        - "Yes, several branches/PRs are needed"
     validations:
       required: true

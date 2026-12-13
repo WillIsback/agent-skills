@@ -1,69 +1,68 @@
-# Conventions des projets OC
+# OC project conventions
 
-## Nommage et arborescence
+## Naming and layout
 
-- Dépôt GitHub : `OC-{AIE|DIA}-P{n}-{Nom}`, propriétaire `WillIsback`, public.
-  `{Nom}` = titre officiel du projet dans le parcours (`catalogue-parcours.md`), mots
-  séparés par des tirets, sans accents ni ponctuation. Exemple :
+- GitHub repo: `OC-{AIE|DIA}-P{n}-{Nom}`, owner `WillIsback`, public.
+  `{Nom}` = official project title in the track (parcours) (`track-catalog.md`), words
+  separated by hyphens, no accents or punctuation. Example:
   `OC-AIE-P8-Confirmez-vos-competences-en-MLOps-Partie-2`.
-  Projet en plusieurs dépôts : suffixe (`-Livrable`, `-Backend`, `-Phase1`, `-Training`).
-- Dossier local : `/home/will/formation_OC/ai_engineer/P{n}_<titre>/` (AIE) ou
-  `/home/will/formation_OC/dev_fullstack_ai/P{n}_<titre>/` (DIA).
+  Project split over several repos: suffix (`-Livrable`, `-Backend`, `-Phase1`, `-Training`).
+- Local folder: `/home/will/formation_OC/ai_engineer/P{n}_<title>/` (AIE) or
+  `/home/will/formation_OC/dev_fullstack_ai/P{n}_<title>/` (DIA).
 
-## Dossiers propres à OC (jamais versionnés)
+## OC-specific folders (never versioned)
 
-À ajouter au `.gitignore` du projet :
+Add to the project's `.gitignore`:
 
 ```
 .oc/
 exercices/
 ```
 
-| Chemin | Contenu |
+| Path | Content |
 |---|---|
-| `.oc/sources/` | PDF fournis par OC : `mission.pdf`, `livrables-soutenance.pdf`, `fiche-auto-evaluation.pdf` |
-| `.oc/state.md` | état du projet (modèle `assets/state.md`) |
-| `.oc/carnet.md` | carnet de soutenance (modèle `assets/carnet.md`) |
-| `.oc/handoff-cadrage.md` | note de passation d'un cadrage fait hors du skill (facultatif) |
-| `exercices/` | brouillons d'exercices du mode apprentissage |
+| `.oc/sources/` | PDFs provided by OC: `mission.pdf`, `livrables-soutenance.pdf`, `fiche-auto-evaluation.pdf` |
+| `.oc/state.md` | project state (template `assets/state.md`) |
+| `.oc/carnet.md` | defense (soutenance) notebook (template `assets/carnet.md`) |
+| `.oc/handoff-cadrage.md` | handoff note for framing done outside the skill (optional) |
+| `exercices/` | learning-mode exercise drafts |
 
-**PDF uniquement.** Les exports HTML des pages OC sont des coquilles vides (contenu rendu
-en JavaScript) et contiennent des données personnelles (e-mail, téléphone) : les refuser
-en expliquant pourquoi. Le contenu OC n'est jamais recopié tel quel dans le dépôt :
-`docs/brief.md` en est une reformulation.
+**PDF only.** HTML exports of OC pages are empty shells (content rendered in
+JavaScript) and contain personal data (email, phone): refuse them and explain why.
+OC content is never copied as is into the repo: `docs/brief.md` rephrases it.
 
-## Répartition 👤 / 🤖
+## 👤 / 🤖 split
 
-- **👤 Ta part** : ce que William fait lui-même — décider, interpréter, justifier, et faire
-  au moins une fois à la main (lancer un `docker build`, choisir des cas de test, fixer un
-  seuil, lire un rapport).
-- **🤖 Délégué** : ce que l'agent produit — code, boilerplate, scripts, configuration,
-  premières versions de doc.
-- Règle : tout indicateur de la fiche formulé « je peux justifier », « je peux
-  interpréter », « j'ai défini » ou « j'ai documenté la stratégie » a une part 👤 non vide.
+- **👤 Your part**: what William does himself — decide, interpret, justify, and do by
+  hand at least once (`docker build`, choose test cases, set a threshold, read a report).
+- **🤖 Delegated**: what the agent produces — code, boilerplate, scripts, configuration,
+  first drafts of docs.
+- Rule: any self-assessment sheet (fiche d'auto-évaluation) indicator phrased "I can
+  justify / interpret", "I defined" or "I documented the strategy" has a non-empty 👤 part.
 
-## Ligne de porte
+## Gate line
 
-Écrite par `oc-oral-blanc` dans `.oc/carnet.md`, lue par le hook `oc-merge-gate.sh` :
+Written by `oc-oral-blanc` into `.oc/carnet.md`, read by the `oc-merge-gate.sh` hook
+(exact format, keep the French `validé`; the `.oc/` file names above are read as is):
 
 ```
-<!-- oc-gate: <id> validé <AAAA-MM-JJ> sha:<7 premiers caractères du SHA de tête> -->
+<!-- oc-gate: <id> validé <YYYY-MM-DD> sha:<first 7 characters of the head SHA> -->
 ```
 
-`<id>` = `v<X.Y.Z>` pour une PR de lot (`<type>/X.Y.Z` vers `main`, quel que soit le type), `specs`
-pour la PR de specs (`docs/X.Y.Z-specs`). La dernière ligne d'un `<id>` fait foi ; un
-commit poussé après la validation l'invalide (oral « delta » d'`oc-oral-blanc`).
-Exemptées : `chore/outillage`, `dependabot/*` et toute branche qui n'est pas un lot.
-Toujours refusés dans un projet OC : la fusion par `gh api`, `gh pr merge --auto`, plusieurs
-fusions dans une même commande. Un refus de la porte ne se contourne jamais.
+`<id>` = `v<X.Y.Z>` for a batch PR (`<type>/X.Y.Z` into `main`, whatever the type), `specs`
+for the specs PR (`docs/X.Y.Z-specs`). The last line for an `<id>` wins; a commit
+pushed after validation invalidates it ("delta" oral of `oc-oral-blanc`).
+Exempt: the tooling branch, `dependabot/*` and any branch that is not a batch.
+Always denied in an OC project: merging through `gh api`, `gh pr merge --auto`, several
+merges in one command. A gate denial is never worked around.
 
-## Qualité et sécurité
+## Quality and security
 
-Pas de SonarCloud : l'analyse statique et la sécurité passent par Aikido et CodeQL, déjà
-fournis par `semver-repo-setup`.
+No SonarCloud: static analysis and security go through Aikido and CodeQL, already
+provided by `semver-repo-setup`.
 
-## Livrables du zip
+## Zip deliverables
 
-Nommage OC : dossier `Titre_du_projet_nom_prenom`, fichiers
-`Nom_Prenom_<n°>_<nom_du_livrable>_<mmaaaa>` (mmaaaa = mois et année de **démarrage** du
-projet). Exemple : `Derue_William_1_historique_122026`.
+OC naming: folder `Titre_du_projet_nom_prenom`, files
+`Nom_Prenom_<no.>_<deliverable_name>_<mmyyyy>` (mmyyyy = month and year the project
+**started**). Example: `Derue_William_1_historique_122026`.

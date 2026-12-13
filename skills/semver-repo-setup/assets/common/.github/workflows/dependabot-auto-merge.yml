@@ -1,6 +1,6 @@
-# Workflow : fusion automatique des PR Dependabot
-# `--auto` : GitHub ne fusionne qu'une fois les gates requises par la règle de
-# protection de main au vert. Une PR en échec reste ouverte (correction manuelle).
+# Workflow: auto-merge of Dependabot PRs
+# `--auto`: GitHub merges only once the gates required by main's protection
+# rule are green. A failing PR stays open (manual fix).
 name: dependabot-auto-merge
 
 on:
@@ -21,7 +21,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - name: Activer la fusion automatique (squash)
+      - name: Enable auto-merge (squash)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}

@@ -1,45 +1,45 @@
 <!--
-  PR de lot vers main : titre Conventional Commits, toutes les issues du lot référencées.
-  Workflow : skill semver-batch-workflow (voir AGENTS.md).
+  Batch PR to main: Conventional Commits title, every issue of the batch referenced.
+  Workflow: semver-batch-workflow skill (see AGENTS.md).
 -->
 
 # Pull Request
 
-## Lot
+## Batch
 
-- Branche de lot : `<type>/<version>` (ex. `fix/0.2.1`)
-- Version visée :
+- Batch branch: `<type>/<version>` (e.g. `fix/0.2.1`)
+- Target version:
 
-## Type de changement
+## Type of change
 
 - [ ] Bug fix (`fix:`)
-- [ ] Nouvelle fonctionnalité (`feat:`)
+- [ ] New feature (`feat:`)
 - [ ] Refactoring (`refactor:`)
 - [ ] Documentation (`docs:`)
-- [ ] Maintenance / outillage (`chore:`)
+- [ ] Maintenance / tooling (`chore:`)
 - [ ] Performance (`perf:`)
 - [ ] Tests (`test:`)
 - [ ] CI (`ci:`)
-- [ ] Build / dépendances (`build:`)
-- [ ] Annulation d'un commit (`revert:`)
+- [ ] Build / dependencies (`build:`)
+- [ ] Revert a commit (`revert:`)
 - [ ] **BREAKING CHANGE** (`<type>!:`)
 
-## Issues du lot
+## Batch issues
 
-<!-- Obligatoire : une ligne "Closes #..." par issue du lot. -->
+<!-- Required: one "Closes #..." line per issue in the batch. -->
 
 - Closes #
 
-## Impact semver attendu
+## Expected semver impact
 
-<!-- Une divergence avec le titre émet une alerte (non bloquante) ; la release calcule la version depuis les commits de main. -->
+<!-- A mismatch with the title raises a (non-blocking) warning; the release computes the version from main's commits. -->
 
-- [ ] **Patch** — `fix:` ou `perf:` (x.y.Z)
+- [ ] **Patch** — `fix:` or `perf:` (x.y.Z)
 - [ ] **Minor** — `feat:` (x.Y.z)
 - [ ] **Major** — breaking change, `<type>!:` (X.y.z)
-- [ ] **Aucune release** — `docs:`, `chore:`, `refactor:`, `test:`, `ci:`, `build:`, `revert:`
+- [ ] **No release** — `docs:`, `chore:`, `refactor:`, `test:`, `ci:`, `build:`, `revert:`
 
-## Preuves
+## Evidence
 
 ```shell
 __LOCAL_CHECKS__
@@ -47,20 +47,20 @@ __LOCAL_CHECKS__
 
 ## Preflight
 
-<!-- Uniquement si un job de la release n'est pas couvert par la CI de PR. Sinon : « sans objet ». -->
+<!-- Only if a release job is not covered by the PR CI. Otherwise: "Not applicable". -->
 
-- [ ] Sans objet
-- [ ] Rejoué localement : <!-- quoi, résultat -->
+- [ ] Not applicable
+- [ ] Replayed locally: <!-- what, result -->
 
 ## Checklist
 
-- [ ] Le titre de la PR suit **Conventional Commits**
-- [ ] La documentation (`README.md`, `CONTRIBUTING.md`, `docs/`) est à jour
-- [ ] Aucun secret, token ou fichier `.env` commité
-- [ ] Aucun appel réseau réel dans les tests unitaires
-- [ ] Le temps de CI n'augmente pas sans justification
+- [ ] The PR title follows **Conventional Commits**
+- [ ] Documentation (`README.md`, `CONTRIBUTING.md`, `docs/`) is up to date
+- [ ] No secret, token or `.env` file committed
+- [ ] No real network call in unit tests
+- [ ] CI time does not grow without justification
 
-## Notes pour le reviewer
+## Notes for the reviewer
 
-- Périmètre de revue :
-- Points de risque :
+- Review scope:
+- Risk points:

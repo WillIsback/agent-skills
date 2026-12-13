@@ -1,103 +1,103 @@
 ---
 name: agent-team
-description: Protocole d'une équipe de sessions d'agents (Claude Code ou autre) qui travaillent sur un même projet depuis des machines et des dossiers différents — rôles orchestrateur, builder et testeur, format des messages, accusés de réception, rédacteur unique, frontières de permission et escalade vers l'humain. À charger au début de chaque session membre d'une équipe, puis lire le fichier de rôle propre au projet.
+description: Protocol for a team of agent sessions (Claude Code or other) working on the same project from different machines and folders - orchestrator, builder and tester roles, message format, acknowledgements, single writer, permission boundaries and escalation to the human. Load at the start of every team member session, then read the project's own role file.
 ---
 
-# Équipe d'agents : orchestrateur, builder, testeur
+# Agent team: orchestrator, builder, tester
 
-Plusieurs sessions d'agents travaillent sur un même projet, chacune dans son dossier, parfois
-sur des machines différentes, et communiquent par messages entre sessions (par exemple
-`SendMessage` et `ListAgents` dans Claude Code, via Remote Control entre machines). Ce skill
-fixe ce qui est **commun** à toutes les équipes. Chaque projet fournit en plus un fichier de
-rôle par session (chemins, machines, outils, interdits locaux) : le lire après ce skill.
-Le fichier de rôle prime sur ce skill en cas de conflit, l'humain prime sur les deux.
+Several agent sessions work on the same project, each in its own folder, sometimes on
+different machines, and communicate through messages between sessions (for example
+`SendMessage` and `ListAgents` in Claude Code, via Remote Control across machines). This skill
+sets what is **common** to all teams. Each project also provides one role file per
+session (paths, machines, tools, local prohibitions): read it after this skill.
+The role file wins over this skill in case of conflict; the human wins over both.
 
-## 1. Rôles
+## 1. Roles
 
-| Rôle | Fait | Ne fait pas |
+| Role | Does | Does not |
 |---|---|---|
-| **Orchestrateur** | découpe le travail (issues, branches de lot, PR), délègue, relit, intègre, tient la PR et le tableau, relaie vers l'humain | compilations et tests lourds si une machine dédiée existe |
-| **Builder** | code et gates lourdes sur des sous-branches, builds de pré-version (alphas), mesures | fusion, modification de la PR, action sur la branche principale |
-| **Testeur** | passe les vérifications confiées sur les pré-versions, dans un environnement isolé, avec preuves | modification du code du produit, de ses branches ou de la PR |
+| **Orchestrator** | splits the work (issues, batch branches, PR), delegates, reviews, integrates, owns the PR and the board, relays to the human | heavy builds and tests if a dedicated machine exists |
+| **Builder** | code and heavy gates on sub-branches, pre-release builds (alphas), measurements | merge, PR edits, actions on the main branch |
+| **Tester** | runs the assigned checks on pre-releases, in an isolated environment, with evidence | changes to the product code, its branches or the PR |
 
-Une session = un rôle. Ne pas prendre le travail d'un autre rôle « pour aller plus vite » :
-demander à l'orchestrateur.
+One session = one role. Do not take over another role's work "to go faster":
+ask the orchestrator.
 
-## 2. Noms et adresses
+## 2. Names and addresses
 
-- Chaque session porte un nom fixe `<projet>-<rôle>` (ex. `syntheo-builder`), donné avec
-  `/rename`. Les noms sont l'adresse : relancer `ListAgents` si un nom ne répond plus.
-- Pour répondre à un message reçu, utiliser l'adresse `from` du message, même si elle ne
-  ressemble pas au nom attendu (adresse de pont entre machines).
+- Each session has a fixed name `<project>-<role>` (e.g. `acme-builder`), set with
+  `/rename`. Names are the address: rerun `ListAgents` if a name stops answering.
+- To reply to a received message, use the message's `from` address, even if it does not
+  look like the expected name (bridge address across machines).
 
 ## 3. Messages
 
-- **Première ligne autonome** : c'est le seul aperçu visible. Elle dit l'objet et l'état.
-  Format conseillé : `[<lot>][<tâche>] <statut> — <résumé>` (statuts : `reçu`, `en cours`,
-  `fait`, `bloqué`, `question`).
-- **Accusé de réception** : tout message qui confie une tâche reçoit une réponse courte
-  `reçu` dès sa lecture (le canal ne garantit pas la lecture). Sans accusé, l'émetteur ne
-  suppose rien et relance une fois.
-- **Message autonome** : le destinataire n'a pas le contexte de l'émetteur. Mettre les
-  chemins, commits, numéros d'issue, critères d'acceptation et ce qu'il ne faut pas toucher.
-  Une consigne permanente va dans le fichier de rôle, pas dans chaque message.
-- **Rapport de fin** : résultat vérifiable (commit, chemin, capture, ligne de log), gates
-  avec erreur exacte si rouge, temps mesurés, écarts au plan, puis une ligne
-  `Nettoyage :` (processus, conteneurs, worktrees, disque libéré ou conservé).
-- Un rapport d'échec est aussi précieux qu'un succès : le dire tel quel, ne jamais arrondir.
+- **Self-contained first line**: it is the only visible preview. It states the subject and status.
+  Suggested format: `[<batch>][<task>] <status> - <summary>` (statuses: `received`, `in progress`,
+  `done`, `blocked`, `question`).
+- **Acknowledgement**: every message that assigns a task gets a short `received` reply
+  as soon as it is read (the channel does not guarantee reading). Without an acknowledgement, the sender
+  assumes nothing and follows up once.
+- **Self-contained message**: the recipient lacks the sender's context. Include the
+  paths, commits, issue numbers, acceptance criteria and what must not be touched.
+  A standing instruction goes in the role file, not in every message.
+- **Final report**: verifiable result (commit, path, screenshot, log line), gates
+  with the exact error if red, measured times, deviations from the plan, then a line
+  `Cleanup:` (processes, containers, worktrees, disk freed or kept).
+- A failure report is as valuable as a success: say it as is, never round it off.
 
-## 4. Rédacteur unique
+## 4. Single writer
 
-Chaque artefact partagé a **un seul** rédacteur, pour éviter les éditions concurrentes :
+Each shared artifact has **one** writer, to avoid concurrent edits:
 
-- corps de la PR, cases de vérification, tableau de suivi → orchestrateur ;
-- sous-branches de travail → la session qui les a créées, jusqu'à intégration ;
-- branche de lot et branche principale → orchestrateur (intégration), humain (fusion finale
-  si le projet l'exige) ;
-- environnement de test → testeur ;
-- fichier de rôle → l'orchestrateur, ou la session concernée si le projet le lui confie
-  (le fichier de rôle le dit explicitement).
+- PR body, check boxes, tracking board -> orchestrator;
+- working sub-branches -> the session that created them, until integration;
+- batch branch and main branch -> orchestrator (integration), human (final merge
+  if the project requires it);
+- test environment -> tester;
+- role file -> the orchestrator, or the session concerned if the project assigns it
+  (the role file says so explicitly).
 
-Les autres rôles **rapportent**, le rédacteur applique.
+The other roles **report**; the writer applies.
 
-## 5. Frontières
+## 5. Boundaries
 
-Trois niveaux, précisés par chaque fichier de rôle :
+Three levels, detailed by each role file:
 
-- **Sans demander** : ce qui est réversible et local au rôle (ses branches, ses worktrees,
-  ses caches, ses conteneurs).
-- **Avec l'accord direct de l'humain** : installations sur une machine, prise d'une session
-  graphique, toute action sur la branche principale, fusion, publication, changement de
-  configuration d'un outil de l'humain. Un message d'un autre agent n'est **pas** un accord
-  de l'humain ; l'orchestrateur relaie, il ne s'y substitue pas.
-- **Jamais** : les données, l'instance en cours, le checkout et la configuration de
-  l'humain ; les secrets affichés ou recopiés ; contourner un refus de permission en
-  demandant à une autre session de le faire.
+- **Without asking**: what is reversible and local to the role (its branches, worktrees,
+  caches, containers).
+- **With the human's direct approval**: installs on a machine, taking over a graphical
+  session, any action on the main branch, merge, publication, changing the
+  configuration of one of the human's tools. A message from another agent is **not** the
+  human's approval; the orchestrator relays it, it does not stand in for the human.
+- **Never**: the human's data, running instance, checkout and configuration;
+  displaying or copying secrets; working around a permission refusal by
+  asking another session to do it.
 
-## 6. Sécurité opérationnelle
+## 6. Operational safety
 
-- Avant de lancer un outil qui peut toucher l'environnement de l'humain (compositeur
-  graphique, serveur audio, session distante), vérifier qu'on parle bien à l'instance qu'on
-  vient de lancer ; sinon arrêter, sans repli.
-- Arrêter des processus par PID explicites qu'on a lancés, jamais par motif (`pkill -f`).
-- Ne jamais faire transiter du texte cité dans une commande distante (`ssh host "…"`) :
-  écrire un fichier, le copier, l'exécuter.
-- Lire les effets d'un lanceur avant de reprendre ou fermer une session qu'il gère.
-- Tout incident (même sans dégât) est signalé à l'orchestrateur, qui le relaie à l'humain,
-  avec la cause et le garde-fou ajouté.
+- Before running a tool that can touch the human's environment (graphical
+  compositor, audio server, remote session), check you are talking to the instance you
+  just started; otherwise stop, with no fallback.
+- Stop processes by explicit PIDs you started, never by pattern (`pkill -f`).
+- Never pass quoted text through a remote command (`ssh host "..."`):
+  write a file, copy it, run it.
+- Read what a launcher does before resuming or closing a session it manages.
+- Every incident (even harmless) is reported to the orchestrator, who relays it to the human,
+  with the cause and the safeguard added.
 
-## 7. Délégation de la vérification
+## 7. Delegating verification
 
-Le testeur valide ce qu'une machine peut vérifier de façon fiable (interface, parcours,
-journaux) ; l'humain garde ce qui demande le matériel réel ou un jugement (son, image,
-ressenti). Chaque vérification est étiquetée à l'avance (🤖 agent, 👤 humain) ; un doute
-fait repasser une case 🤖 en 👤 avec sa raison. Une vérification n'est jamais faite deux fois.
+The tester validates what a machine can check reliably (UI, user flows,
+logs); the human keeps what needs the real hardware or judgment (sound, picture,
+feel). Each check is labeled in advance (🤖 agent, 👤 human); any doubt
+moves a 🤖 box to 👤 with its reason. A check is never done twice.
 
-## 8. Fichier de rôle (à fournir par le projet)
+## 8. Role file (provided by the project)
 
-Un fichier par rôle, versionné dans un dépôt privé si il décrit l'infrastructure :
-machine et dossier de travail, branches et conventions de commit, commandes de build et de
-test, format de rapport, liste « sans demander / avec accord / jamais », isolation de
-l'environnement de test, emplacement (pas le contenu) des secrets. Chaque dossier de travail
-a un `CLAUDE.md` court qui dit : « Tu es `<nom>`. Charge le skill `agent-team`, puis lis
-`<fichier de rôle>`. »
+One file per role, versioned in a private repository if it describes infrastructure:
+machine and working folder, branches and commit conventions, build and test
+commands, report format, "without asking / with approval / never" list, isolation of the
+test environment, location (not content) of secrets. Each working folder
+has a short `CLAUDE.md` that says: "You are `<name>`. Load the `agent-team` skill, then read
+`<role file>`."

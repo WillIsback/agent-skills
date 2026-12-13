@@ -1,69 +1,69 @@
-name: Rapport de bug
-description: Signaler un comportement inattendu ou une régression
+name: Bug report
+description: Report unexpected behavior or a regression
 title: "fix: "
 labels: ["type:bug"]
 assignees: []
 body:
   - type: markdown
     attributes:
-      value: "Merci de prendre le temps de remplir ce rapport de bug. Les informations fournies permettront un diagnostic plus rapide."
+      value: "Thanks for taking the time to fill in this bug report. The information provided speeds up diagnosis."
 
   - type: input
     id: context
     attributes:
-      label: Contexte
-      description: Dans quel contexte le bug est-il apparu ?
-      placeholder: Exécution normale, relecture, montée de version…
+      label: Context
+      description: In what context did the bug appear?
+      placeholder: Normal run, review, version upgrade...
     validations:
       required: true
 
   - type: textarea
     id: reproduction
     attributes:
-      label: Reproduction pas-à-pas
-      description: Quelles sont les étapes pour reproduire le problème ?
+      label: Step-by-step reproduction
+      description: What are the steps to reproduce the problem?
       placeholder: |
-        1. Aller sur '...'
-        2. Cliquer sur '...'
-        3. Constater l'erreur
+        1. Go to '...'
+        2. Click on '...'
+        3. See the error
     validations:
       required: true
 
   - type: textarea
     id: expected
     attributes:
-      label: Comportement attendu
-      description: Que devrait-il se passer normalement ?
+      label: Expected behavior
+      description: What should normally happen?
     validations:
       required: true
 
   - type: textarea
     id: actual
     attributes:
-      label: Comportement obtenu
-      description: Que se passe-t-il réellement ?
+      label: Actual behavior
+      description: What actually happens?
     validations:
       required: true
 
   - type: dropdown
     id: severity
     attributes:
-      label: Sévérité
-      description: Impact estimé du bug
+      label: Severity
+      description: Estimated impact of the bug
       options:
-        - critique (bloquant, perte de données)
-        - majeure (fonctionnalité cassée, contournement difficile)
-        - mineure (fonctionnalité dégradée, contournement existant)
-        - cosmétique (affichage, typo, sans impact fonctionnel)
+        - critical (blocking, data loss)
+        - major (broken feature, hard workaround)
+        - minor (degraded feature, workaround exists)
+        - cosmetic (display, typo, no functional impact)
     validations:
       required: true
 
   - type: input
     id: environment
     attributes:
-      label: Environnement
-      description: Version impactée, OS, navigateur, etc.
-      placeholder: v1.2.0, Linux, Docker local…
+      label: Environment
+      description: Affected version, OS, browser, etc.
+      placeholder: v1.2.0, Linux, local Docker...
     validations:
       required: true
 
@@ -71,7 +71,7 @@ body:
     id: logs
     attributes:
       label: Logs / stack trace
-      description: Copiez les messages d'erreur, stack trace, ou toute sortie utile
+      description: Paste error messages, stack traces or any useful output
       render: shell
     validations:
       required: false
@@ -79,18 +79,18 @@ body:
   - type: dropdown
     id: workaround
     attributes:
-      label: Contournement identifié ?
-      description: Existe-t-il un contournement connu ou un correctif en cours ?
+      label: Workaround identified?
+      description: Is there a known workaround or a fix in progress?
       options:
-        - "Non"
-        - "Oui (décrit ci-dessous)"
+        - "No"
+        - "Yes (described below)"
     validations:
       required: true
 
   - type: textarea
     id: workaround_description
     attributes:
-      label: Description du contournement
+      label: Workaround description
     validations:
       required: false
 
@@ -101,10 +101,10 @@ body:
   - type: dropdown
     id: splittable
     attributes:
-      label: Cette issue est-elle scindable en plusieurs branches/PR ?
-      description: Modélise Le travail peut être réparti sur plusieurs branches puis PR
+      label: Can this issue be split into several branches/PRs?
+      description: Whether the work can be spread over several branches, then PRs
       options:
-        - "Non, une seule PR suffit"
-        - "Oui, plusieurs branches/PR sont nécessaires"
+        - "No, a single PR is enough"
+        - "Yes, several branches/PRs are needed"
     validations:
       required: true

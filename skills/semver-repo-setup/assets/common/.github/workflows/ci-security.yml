@@ -1,7 +1,7 @@
-# Workflow : Sécurité
-# SCA (Dependency Review, registre d'exceptions, Trivy sur uv.lock) et fuite de
-# secrets (Gitleaks). Le SAST (CodeQL) est dans ci-codeql.yml ; Aikido tourne via
-# son app GitHub. Hebdomadaire : nouvelles CVE sur des dépendances inchangées.
+# Workflow: Security
+# SCA (Dependency Review, exceptions registry, Trivy on uv.lock) and secret
+# leaks (Gitleaks). SAST (CodeQL) is in ci-codeql.yml; Aikido runs via its
+# GitHub app. Weekly: new CVEs on unchanged dependencies.
 name: ci-security
 
 on:
@@ -29,7 +29,7 @@ jobs:
       pull-requests: read
       security-events: write
     steps:
-      - name: Checkout du code
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -42,19 +42,19 @@ jobs:
           fail-on-severity: "high"
           deny-licenses: "GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only, GPL-3.0-or-later, AGPL-3.0-only, AGPL-3.0-or-later, SSPL-1.0"
 
-      - name: Installer uv
+      - name: Install uv
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: "0.13.7"
 
-      - name: Valider le registre des exceptions de sécurité
+      - name: Validate the security exceptions registry
         run: uv run --no-project --with pyyaml==6.0.3 python scripts/ci/check_security_exceptions.py
 
-      - name: Scan des dépendances avec Trivy (uv.lock)
+      - name: Scan dependencies with Trivy (uv.lock)
         shell: bash
         run: |
           set -euo pipefail
-          # Binaire épinglé (v0.76.0) et vérifié par empreinte SHA-256.
+          # Pinned binary (v0.76.0), verified by SHA-256 checksum.
           TRIVY_SHA256=e24b1c51293c1b15e4ba8d45bbc7891ba053f90278ec2698f3562c993e145fe7
           TEMP_DIR=$(mktemp -d)
           curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL \
@@ -82,20 +82,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Checkout du code
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Scan Gitleaks (commits de la PR, sinon tout l'historique)
+      - name: Gitleaks scan (PR commits, else full history)
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          # Binaire officiel épinglé (v8.30.1) et vérifié par empreinte SHA-256.
+          # Official pinned binary (v8.30.1), verified by SHA-256 checksum.
           GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
           TEMP_DIR=$(mktemp -d)
           curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL \

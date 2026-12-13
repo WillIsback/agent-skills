@@ -1,17 +1,17 @@
-# Spécification technique — <projet>
+# Technical specification — <project>
 
-## Vue d'ensemble
-<ce que fait le système, pour qui, en quelques lignes ; renvoi à docs/architecture.md>
+## Overview
+<what the system does, for whom, in a few lines; link to docs/architecture.md>
 
-## Décisions
+## Decisions
 
-### ADR-001 — <titre de la décision>
-- **Contexte** : <ce que l'énoncé, l'existant et les contraintes imposent>
-- **Options** :
-  1. <option> — <compromis>
-  2. <option> — <compromis>
-- **Recommandation** : <option recommandée par l'agent et pourquoi>
-- **Choix** : <option retenue par William>
-- **Conséquences** : <sur le code, les tests, le monitoring, la soutenance>
-- **Indicateurs de la fiche** : <indicateurs concernés>
-- **Question d'oral probable** : « <Pourquoi X plutôt que Y ?> »
+### ADR-001 — <decision title>
+- **Context**: <what the brief, the existing work and the constraints impose>
+- **Options**:
+  1. <option> — <trade-off>
+  2. <option> — <trade-off>
+- **Recommendation**: <option recommended by the agent and why>
+- **Choice**: <option chosen by William>
+- **Consequences**: <for the code, the tests, monitoring, the defense>
+- **Sheet indicators**: <indicators concerned>
+- **Likely oral question**: "<Why X rather than Y?>"
