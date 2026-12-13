@@ -1,123 +1,120 @@
 ---
 name: semver-repo-setup
-description: Met en place de bout en bout un nouveau dépôt selon le workflow « lots de version semver » de William (WillIsback) — fichiers d'outillage (CI/CD optimisée, templates, sécurité, CodeGraph, Aikido, CodeQL), dépôt et réglages GitHub, protection de main, Project kanban, puis backlog epics → user stories rangé en lots datés à partir d'un brief. À utiliser quand on demande de préparer, initialiser ou « setup » un projet ou un dépôt avec ce workflow.
+description: End-to-end setup of a new repository with William's "semver version batches" workflow (WillIsback) - tooling files (optimized CI/CD, templates, security, CodeGraph, Aikido, CodeQL), GitHub repository and settings, main protection, kanban Project, then a backlog of epics -> user stories sorted into dated batches from a brief. Use when asked to prepare, initialize or "set up" a project or repository with this workflow.
 ---
 
-# Mise en place d'un dépôt « lots de version semver »
+# Setting up a "semver version batches" repository
 
-Ce skill **installe** le workflow décrit par le skill `semver-batch-workflow` (lire celui-ci
-pour les règles de travail). Référence de résultat : le projet P7
-(github.com/WillIsback/P7-assistant-evenements-culturels).
+This skill **installs** the workflow described by the `semver-batch-workflow` skill (read
+it for the working rules). Reply to the user and write all generated content (issues,
+docs, PRs) in the user's language.
 
-Outils fournis (chemins relatifs à ce dossier) :
+Provided tools (paths relative to this folder):
 
-- `scripts/scaffold.py` : génère les fichiers depuis `assets/` (couches `common` →
-  `<profil>` → `<profil>-docker`), remplace les variables, retire les blocs inutiles. Ne
-  remplace jamais un fichier existant sans `--force`. `--help` pour les options.
-- `scripts/github-setup.sh` : réglages GitHub idempotents (`repo`, `labels`, `secrets`,
+- `scripts/scaffold.py`: generates the files from `assets/` (layers `common` →
+  `<profile>` → `<profile>-docker`), replaces the variables, removes unused blocks. Never
+  replaces an existing file without `--force`. `--help` for options.
+- `scripts/github-setup.sh`: idempotent GitHub settings (`repo`, `labels`, `secrets`,
   `milestones`, `project`, `protect`, `checks`).
 
-Profils disponibles : `python-uv` (ruff, mypy strict, pytest + couverture, hatch-vcs,
-option `--docker` : API FastAPI `/health` + image GHCR). Pour une autre stack : générer
-`python-uv`, puis réécrire `ci-code-quality`, `ci-test`, `ci-codeql`, `dependabot.yml`,
-`.gitignore` et le Dockerfile pour la stack, en gardant les noms de jobs `ci-*`, les
-filtres par chemins et les caches (voir §7 de `semver-batch-workflow`).
+Available profiles: `python-uv` (ruff, mypy strict, pytest + coverage, hatch-vcs,
+`--docker` option: FastAPI `/health` API + GHCR image). For another stack: generate
+`python-uv`, then rewrite `ci-code-quality`, `ci-test`, `ci-codeql`, `dependabot.yml`,
+`.gitignore` and the Dockerfile for the stack, keeping the `ci-*` job names, the path
+filters and the caches (see §7 of `semver-batch-workflow`).
 
-## 0. Cadrer (une seule série de questions)
+## 0. Frame (a single round of questions)
 
-Lire le brief s'il est fourni, inspecter le dossier courant (fichiers existants, git,
-`.env`), puis demander **seulement ce qui manque**, en une fois :
+Read the brief if provided, inspect the current folder (existing files, git, `.env`),
+then ask **only what is missing**, all at once:
 
-- nom du dépôt GitHub (owner par défaut : celui de `gh`), public ou privé ;
-- titre et description en une phrase ;
-- stack / profil ; service conteneurisé publié en release (`--docker`) ou non ;
-- secrets nécessaires en CI (clés présentes dans `.env`) ;
-- date cible (soutenance, livraison) pour dater les lots ;
-- miroir Forgejo ou autre remote éventuel.
+- GitHub repository name (default owner: the `gh` one), public or private;
+- title and one-sentence description;
+- stack / profile; containerized service published on release (`--docker`) or not;
+- secrets needed in CI (keys present in `.env`);
+- target date (defense, delivery) to date the batches;
+- optional Forgejo mirror or other remote.
 
-Valeurs par défaut si l'utilisateur ne précise pas : public, `python-uv`, Python 3.12,
-auteur « William Derue », langue française pour tout le contenu.
+Defaults when the user does not say: public, `python-uv`, Python 3.12, author
+"William Derue", the user's language for all content.
 
-Prérequis à vérifier : `gh auth status` avec les scopes `repo`, `workflow`, `project`
-(sinon faire lancer `gh auth refresh -h github.com -s project` par l'utilisateur, avec le
-préfixe `!` dans Claude Code) ; `uv` récent (`uv self update` si < 0.13) ; `jq`.
+Prerequisites to check: `gh auth status` with the `repo`, `workflow`, `project` scopes
+(otherwise have the user run `gh auth refresh -h github.com -s project`, with the `!`
+prefix in Claude Code); a recent `uv` (`uv self update` if < 0.13); `jq`.
 
-## 1. Amorçage et dépôt GitHub
+## 1. Bootstrap and GitHub repository
 
-1. `git init -b main` si besoin ; commit d'amorçage minimal **sur main** (`.gitignore`,
-   `LICENSE`, `.python-version`) — seul commit direct autorisé, avant la protection.
+1. `git init -b main` if needed; minimal bootstrap commit **on main** (`.gitignore`,
+   `LICENSE`, `.python-version`) — the only direct commit allowed, before protection.
 2. `github-setup.sh -R <owner>/<repo> repo [--private] --description "<desc>"`
 3. `github-setup.sh -R … labels`
-4. `github-setup.sh -R … secrets <CLÉS…>` (si des secrets CI sont nécessaires).
-5. `github-setup.sh -R … project "<Titre du projet>"` → noter le numéro (dernière ligne).
+4. `github-setup.sh -R … secrets <KEYS…>` (if CI secrets are needed).
+5. `github-setup.sh -R … project "<Project title>"` → note the number (last line).
 
-Dépôt privé sur un plan gratuit : pas de protection de branche, ni CodeQL, ni Dependency
-Review. Le signaler, retirer `ci-codeql` et l'étape Dependency Review, et ne pas lancer
-`protect`.
+Private repository on a free plan: no branch protection, CodeQL or Dependency Review.
+Say so, remove `ci-codeql` and the Dependency Review step, and do not run `protect`.
 
-## 2. Issue et branche d'outillage
+## 2. Tooling issue and branch
 
-1. Issue `chore: outillage du dépôt (CI/CD, templates, CodeGraph, Aikido, CodeQL)`
+1. Issue `chore: repository tooling (CI/CD, templates, CodeGraph, Aikido, CodeQL)`
    (label `type:chore`).
-2. Branche `chore/outillage` depuis main.
+2. Branch `chore/tooling` from main.
 3. `scaffold.py --dest . --owner … --repo … --title "…" --description "…" --author "…"
    --profile python-uv [--docker] [--python 3.12] --project-number <N>`
-4. Lancer les « étapes suivantes » affichées (lock, sync, format, lint, types, tests) et
-   corriger jusqu'au vert. Si `--docker` : `docker build` puis `curl /health` sur le
-   conteneur.
-5. Valider localement les workflows quand c'est possible : `actionlint` (avec
-   `shellcheck` installé, sinon les avertissements shell n'apparaissent qu'en CI) et
+4. Run the "Next steps" printed (lock, sync, format, lint, types, tests) and fix until
+   green. With `--docker`: `docker build` then `curl /health` on the container.
+5. Validate the workflows locally when possible: `actionlint` (with `shellcheck`
+   installed, otherwise shell warnings only show up in CI) and
    `uvx zizmor --min-severity high .github/workflows`.
-6. Compléter `AGENTS.md` (contexte du brief, fournisseurs, contraintes) et `.env.example`
-   (noms des variables, jamais de valeurs).
-7. `codegraph init` (l'index `.codegraph/` est ignoré par git).
-8. Commit `chore: outillage du dépôt (…)` avec `Closes #<issue>`, push, PR vers main en
-   remplissant le modèle de PR (cases « Maintenance », « Aucune release », « Sans objet »).
+6. Complete `AGENTS.md` (brief context, providers, constraints) and `.env.example`
+   (variable names, never values).
+7. `codegraph init` (the `.codegraph/` index is ignored by git).
+8. Commit `chore: repository tooling (…)` with `Closes #<issue>`, push, PR to main
+   filling in the PR template (boxes "Maintenance", "No release", "Not applicable").
 
-## 3. Gates, protection, fusion
+## 3. Gates, protection, merge
 
-1. Attendre les checks : `gh pr checks <PR> --watch`. En cas d'échec, lire
-   `gh run view <id> --log-failed`, corriger sur la branche, pousser.
-   Échec connu : « Dependency review is not supported » → le dependency graph n'est pas
-   encore actif ; relancer `github-setup.sh repo` puis le job.
-2. Tout vert → `github-setup.sh -R … protect` (checks requis déduits des jobs `ci-*`).
-3. `gh pr merge <PR> --squash`. Vérifier que `release` a tourné et conclu « pas de
-   release » (chore), et que l'issue est fermée.
+1. Wait for the checks: `gh pr checks <PR> --watch`. On failure, read
+   `gh run view <id> --log-failed`, fix on the branch, push.
+   Known failure: "Dependency review is not supported" → the dependency graph is not
+   active yet; rerun `github-setup.sh repo` then the job.
+2. All green → `github-setup.sh -R … protect` (required checks derived from the `ci-*` jobs).
+3. `gh pr merge <PR> --squash`. Check that `release` ran and concluded "no release"
+   (chore), and that the issue is closed.
 
-## 4. Backlog et board
+## 4. Backlog and board
 
-À partir du brief :
+From the brief:
 
-1. **Epics** : issues `epic: <domaine fonctionnel>` (label `type:epic`, sans milestone,
-   corps : objectif). 4 à 7 epics, fonctionnelles et durables.
-2. **User stories** : une issue par livrable vérifiable, suivant les champs du template
-   correspondant (feature : problème, solution, périmètre, critères d'acceptation
-   cochables, branche `<type>/<version>-<tâche>` ; docs ; chore). Exigences du brief
-   reprises explicitement dans les critères.
-3. **Lots** : `github-setup.sh -R … milestones v0.1.0=AAAA-MM-JJ=<résumé> …`, dates
-   réparties jusqu'à la date cible ; ordre patch → minor → major ; dépendances respectées
-   (le socle d'abord). Rattacher chaque user story à son milestone.
-4. **Sous-issues** : rattacher chaque user story à son epic
-   (`gh api -X POST repos/<repo>/issues/<epic>/sub_issues -F sub_issue_id=<id REST>`).
-5. **Board** : ajouter toutes les issues au Project (`gh project item-add`), Status
-   « Planifié » pour les user stories rangées dans un lot, « Backlog » sinon, aucun
-   Status pour les epics.
-6. Noter dans les issues les **points ouverts** qui bloquent (choix à faire, clés
-   manquantes) plutôt que de les inventer.
+1. **Epics**: issues `epic: <functional area>` (label `type:epic`, no milestone,
+   body: goal). 4 to 7 epics, functional and durable.
+2. **User stories**: one issue per verifiable deliverable, following the fields of the
+   matching template (feature: problem, solution, scope, checkable acceptance criteria,
+   branch `<type>/<version>-<task>`; docs; chore). Brief requirements stated
+   explicitly in the criteria.
+3. **Batches**: `github-setup.sh -R … milestones v0.1.0=YYYY-MM-DD=<summary> …`, dates
+   spread up to the target date; order patch → minor → major; dependencies respected
+   (foundation first). Attach each user story to its milestone.
+4. **Sub-issues**: attach each user story to its epic
+   (`gh api -X POST repos/<repo>/issues/<epic>/sub_issues -F sub_issue_id=<REST id>`).
+5. **Board**: add every issue to the Project (`gh project item-add`), Status
+   "Planned" for user stories placed in a batch, "Backlog" otherwise, no Status for
+   epics.
+6. Record in the issues the **open points** that block (choices to make, missing keys)
+   instead of inventing them.
 
-## 5. Restitution à l'utilisateur
+## 5. Report to the user
 
-Donner : URL du dépôt, URL du board, résultat des gates, liste des lots et epics, puis
-les actions **manuelles** restantes (l'API ne les permet pas) :
+Give: repository URL, board URL, gate results, list of batches and epics, then the
+remaining **manual** actions (the API does not allow them):
 
-- vues du board (Kanban groupé par Milestone, Lot en cours, Roadmap, Epics) et
-  workflows intégrés (Auto-add → Backlog, Item closed → Fait, Item reopened → En cours) —
-  détail au §9 de `semver-batch-workflow` ;
-- connexion du dépôt à l'app GitHub Aikido ;
-- secret `RELEASE_TOKEN` (jeton à grain fin Contents + Workflows en écriture) : sans
-  lui, la création du tag échoue (403) si des workflows ont changé depuis la dernière
-  release — c'est le cas dès la première PR Dependabot d'actions ;
-- miroir Forgejo si demandé et non réalisable faute d'accès.
+- board views (Kanban grouped by Milestone, Current batch, Roadmap, Epics) and built-in
+  workflows (Auto-add → Backlog, Item closed → Done, Item reopened → In progress) —
+  details in §9 of `semver-batch-workflow`;
+- connecting the repository to the Aikido GitHub app;
+- `RELEASE_TOKEN` secret (fine-grained token with Contents + Workflows write): without
+  it, tag creation fails (403) if workflows changed since the last release — which
+  happens from the first Dependabot actions PR;
+- Forgejo mirror if requested and not doable for lack of access.
 
-Ne jamais afficher la valeur d'un secret. Rapporter honnêtement ce qui a échoué ou n'a pas
-été vérifié.
+Never display a secret value. Report honestly what failed or was not verified.

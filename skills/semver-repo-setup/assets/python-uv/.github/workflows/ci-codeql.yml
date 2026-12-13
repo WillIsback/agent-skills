@@ -1,6 +1,6 @@
-# Workflow : SAST (CodeQL, suite security-extended)
-# PR : seulement les langages modifiés (python, actions) — quelques minutes.
-# Hebdomadaire et à la demande : analyse complète.
+# Workflow: SAST (CodeQL, security-extended suite)
+# PR: only changed languages (python, actions) — a few minutes.
+# Weekly and on demand: full analysis.
 name: ci-codeql
 
 on:
@@ -20,20 +20,20 @@ permissions:
 
 jobs:
   changes:
-    name: Langages modifiés
+    name: Changed languages
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       python: ${{ steps.diff.outputs.python }}
       actions: ${{ steps.diff.outputs.actions }}
     steps:
-      - name: Checkout du code
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Détecter les langages touchés
+      - name: Detect touched languages
         id: diff
         shell: bash
         env:
@@ -61,19 +61,19 @@ jobs:
       actions: read
       contents: read
     steps:
-      - name: Checkout du code
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Initialiser CodeQL
+      - name: Initialize CodeQL
         uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
         with:
           languages: python
           build-mode: none
           queries: security-extended
 
-      - name: Analyse CodeQL
+      - name: CodeQL analysis
         uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
         with:
           category: "/language:python"
@@ -89,19 +89,19 @@ jobs:
       actions: read
       contents: read
     steps:
-      - name: Checkout du code
+      - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Initialiser CodeQL
+      - name: Initialize CodeQL
         uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
         with:
           languages: actions
           build-mode: none
           queries: security-extended
 
-      - name: Analyse CodeQL
+      - name: CodeQL analysis
         uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
         with:
           category: "/language:actions"

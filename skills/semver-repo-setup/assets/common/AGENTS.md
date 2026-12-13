@@ -2,28 +2,28 @@
 
 __DESCRIPTION__
 
-<!-- Contexte projet (cahier des charges, fournisseurs, contraintes) : à compléter. -->
+<!-- Project context (specification, providers, constraints): to complete. -->
 
-## Workflow (obligatoire)
+## Workflow (mandatory)
 
-Skills `semver-batch-workflow` et `semver-repo-setup`
-(https://github.com/WillIsback/agent-skills). Résumé :
+Skills `semver-batch-workflow` and `semver-repo-setup`
+(https://github.com/WillIsback/agent-skills). Summary:
 
-- Une issue typée par changement (`.github/ISSUE_TEMPLATE`) ; epics = issues parentes
-  `type:epic`, user stories = sous-issues.
-- Lots de version (milestones datés) traités dans l'ordre **patch → minor → major**.
-- Branche de lot `<type>/<version>` ; une sous-branche par issue `<type>/<version>-<tâche>`,
-  fusionnée dans la branche de lot par `<type>: merge <type>/<version>-<tâche> (#N)`.
-- **Jamais de commit ni de merge direct sur `main`** : une PR par lot, avec `Closes #N`
-  pour chaque issue.
-- Board : https://github.com/users/__OWNER__/projects/__PROJECT_NUMBER__ — tenir à jour la
-  colonne Status (En cours, Intégré au lot) avec `gh project item-edit`.
-- Conventional Commits ; `feat` → minor, `fix`/`perf` → patch, `!` → major.
-- Preflight uniquement si la CI de PR ne couvre pas un job de la release.
-- Toujours minimiser le temps de CI/CD : ne rien construire deux fois, cacher, filtrer
-  par chemins, garder le lourd hors PR.
+- One typed issue per change (`.github/ISSUE_TEMPLATE`); epics = `type:epic` parent
+  issues, user stories = sub-issues.
+- Version batches (dated milestones) handled in the order **patch → minor → major**.
+- Batch branch `<type>/<version>`; one sub-branch per issue `<type>/<version>-<task>`,
+  merged into the batch branch with `<type>: merge <type>/<version>-<task> (#N)`.
+- **Never commit or merge directly on `main`**: one PR per batch, with `Closes #N`
+  for each issue.
+- Board: https://github.com/users/__OWNER__/projects/__PROJECT_NUMBER__ — keep the
+  Status column up to date (In progress, In batch) with `gh project item-edit`.
+- Conventional Commits; `feat` → minor, `fix`/`perf` → patch, `!` → major.
+- Preflight only if the PR CI does not cover a release job.
+- Always minimize CI/CD time: never build twice, cache, filter by paths, keep heavy
+  work out of PRs.
 
-## Commandes
+## Commands
 
 ```bash
 __DEV_COMMANDS__
@@ -31,7 +31,6 @@ __DEV_COMMANDS__
 
 ## Conventions
 
-- Les tests unitaires n'appellent jamais de réseau : simuler. Les tests réels sont
-  marqués `integration`.
-- Explorer le code avec CodeGraph (`codegraph_explore`) avant grep/lecture.
-- Textes, docs, commits et PR en français.
+- Unit tests never hit the network: mock it. Real tests are marked `integration`.
+- Explore the code with CodeGraph (`codegraph_explore`) before grep/reading.
+- Write texts, docs, commits and PRs in the project language chosen at setup.

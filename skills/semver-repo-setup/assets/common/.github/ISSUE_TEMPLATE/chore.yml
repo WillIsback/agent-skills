@@ -1,5 +1,5 @@
-name: Maintenance / outillage
-description: CI/CD, dépendances, build, configuration, données — sans changement fonctionnel
+name: Maintenance / tooling
+description: CI/CD, dependencies, build, configuration, data — no functional change
 title: "chore: "
 labels: ["type:chore"]
 assignees: []
@@ -7,14 +7,14 @@ body:
   - type: dropdown
     id: area
     attributes:
-      label: Domaine
+      label: Area
       options:
         - CI/CD (workflows, gates, release)
-        - dépendances
+        - dependencies
         - build / Docker
-        - données / index vectoriel
-        - outillage de développement
-        - autre
+        - data / vector index
+        - development tooling
+        - other
     validations:
       required: true
 
@@ -22,22 +22,22 @@ body:
     id: description
     attributes:
       label: Description
-      description: Ce qui doit changer et pourquoi
+      description: What must change and why
     validations:
       required: true
 
   - type: textarea
     id: expected_outcome
     attributes:
-      label: Résultat attendu
-      description: Critère vérifiable une fois l'issue traitée
+      label: Expected outcome
+      description: Verifiable criterion once the issue is done
     validations:
       required: true
 
   - type: textarea
     id: ci_time
     attributes:
-      label: Impact sur le temps de CI/CD
-      description: Ajout ou suppression de temps d'exécution estimé, caches, filtres par chemins
+      label: Impact on CI/CD time
+      description: Estimated run time added or removed, caches, path filters
     validations:
       required: false

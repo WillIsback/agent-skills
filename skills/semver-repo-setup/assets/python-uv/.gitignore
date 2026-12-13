@@ -17,8 +17,8 @@ coverage.xml
 .env.*
 !.env.example
 
-# Artefacts générés
+# Generated artifacts
 reports/
 
-# Outillage local
+# Local tooling
 .codegraph/

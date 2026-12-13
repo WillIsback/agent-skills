@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# Image de l'API : dépendances installées dans une couche dédiée (cache), code
-# du projet ensuite, image finale sans uv ni outils de build, utilisateur non root.
+# API image: dependencies installed in a dedicated layer (cache), project code
+# next, final image without uv or build tools, non-root user.
 FROM ghcr.io/astral-sh/uv:0.13.7 AS uv
 
 FROM python:__PYTHON_VERSION__-slim AS builder
@@ -10,7 +10,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PYTHON_DOWNLOADS=0
 WORKDIR /app
 
-# Couche dépendances : invalidée seulement si pyproject.toml / uv.lock changent.
+# Dependency layer: invalidated only when pyproject.toml / uv.lock change.
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
@@ -18,14 +18,14 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
-# Pas de .git dans le contexte : version fournie par la release (tag vX.Y.Z).
+# No .git in the context: version supplied by the release (vX.Y.Z tag).
 ARG VERSION=0.0.0
 RUN --mount=type=cache,target=/root/.cache/uv \
     SETUPTOOLS_SCM_PRETEND_VERSION="${VERSION#v}" uv sync --locked --no-dev --no-editable
 
 FROM python:__PYTHON_VERSION__-slim
-# Correctifs de sécurité Debian publiés après l'image de base (sinon le scan Trivy
-# de la release bloque sur des CVE déjà corrigées en amont).
+# Debian security fixes released after the base image (otherwise the release
+# Trivy scan blocks on CVEs already fixed upstream).
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \

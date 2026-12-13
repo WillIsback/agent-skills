@@ -3,5 +3,5 @@
 .env.*
 !.env.example
 
-# Outillage local
+# Local tooling
 .codegraph/

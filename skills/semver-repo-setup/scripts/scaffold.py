@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Génère l'outillage d'un dépôt (workflow « lots de version semver »).
+"""Generate a repository's tooling ("semver version batches" workflow).
 
-Copie les couches d'assets dans l'ordre common → <profil> → <profil>-docker (si --docker),
-une couche plus spécifique remplaçant un fichier de même chemin. Dans chaque fichier :
+Copies the asset layers in the order common -> <profile> -> <profile>-docker (with --docker),
+a more specific layer replacing a file at the same path. In each file:
 
-- remplace les variables ``__NOM__`` (voir ``variables()``) ;
-- traite les blocs ``# >>> tag`` … ``# <<< tag`` (ou ``<!-- >>> tag -->``) : conservés si
-  le tag est actif (``docker`` avec --docker, ``no-docker`` sinon), supprimés sinon ;
-  les lignes de marqueur sont toujours retirées ;
-- renomme ``__PACKAGE__`` dans les chemins.
+- replaces the ``__NAME__`` variables (see ``variables()``);
+- handles ``# >>> tag`` ... ``# <<< tag`` blocks (or ``<!-- >>> tag -->``): kept if the
+  tag is active (``docker`` with --docker, ``no-docker`` otherwise), removed otherwise;
+  marker lines are always removed;
+- renames ``__PACKAGE__`` in paths.
 
-N'écrase jamais un fichier existant sans --force. Bibliothèque standard uniquement.
+Never overwrites an existing file without --force. Standard library only.
 
-Exemple :
-    scaffold.py --dest . --owner WillIsback --repo P8-mon-projet --title "Mon projet" \\
-        --description "POC …" --author "William Derue" --profile python-uv --docker
+Example:
+    scaffold.py --dest . --owner octocat --repo my-project --title "My project" \\
+        --description "POC ..." --author "Jane Doe" --profile python-uv --docker
 """
 
 from __future__ import annotations
@@ -44,18 +44,18 @@ def render_blocks(text: str, active: set[str]) -> str:
                 stack.append((tag, tag in active))
             else:
                 if not stack or stack[-1][0] != tag:
-                    raise ValueError(f"marqueur « <<< {tag} » sans ouverture correspondante")
+                    raise ValueError(f"marker \"<<< {tag}\" without a matching opening")
                 stack.pop()
             continue
         if all(keep for _, keep in stack):
             out.append(line)
     if stack:
-        raise ValueError(f"bloc « >>> {stack[-1][0]} » non fermé")
+        raise ValueError(f"block \">>> {stack[-1][0]}\" not closed")
     return "".join(out)
 
 
 def substitute(text: str, values: dict[str, str]) -> str:
-    # Plusieurs passes : une valeur peut contenir une autre variable (ex. DEV_COMMANDS).
+    # Several passes: a value may contain another variable (e.g. DEV_COMMANDS).
     for _ in range(3):
         for key, value in values.items():
             text = text.replace(f"__{key}__", value)
@@ -99,12 +99,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--description", required=True)
     parser.add_argument("--author", required=True)
     parser.add_argument("--profile", choices=PROFILES, default="python-uv")
-    parser.add_argument("--package", help="nom du package importable (défaut : dérivé du dépôt)")
+    parser.add_argument("--package", help="importable package name (default: derived from the repo)")
     parser.add_argument("--python", default="3.12")
-    parser.add_argument("--docker", action="store_true", help="image Docker publiée en release")
+    parser.add_argument("--docker", action="store_true", help="Docker image published on release")
     parser.add_argument("--project-number", default="__PROJECT_NUMBER__",
-                        help="numéro du Project GitHub (sinon laissé à remplacer)")
-    parser.add_argument("--force", action="store_true", help="écraser les fichiers existants")
+                        help="GitHub Project number (otherwise left as a placeholder)")
+    parser.add_argument("--force", action="store_true", help="overwrite existing files")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.package[0].isdigit():
             args.package = f"p_{args.package}"
     if not re.fullmatch(r"[a-z_][a-z0-9_]*", args.package):
-        parser.error(f"--package invalide : {args.package!r}")
+        parser.error(f"invalid --package: {args.package!r}")
 
     profile_file = ASSETS / args.profile / "profile.json"
     profile = json.loads(profile_file.read_text(encoding="utf-8")) if profile_file.is_file() else {}
@@ -132,14 +132,14 @@ def main(argv: list[str] | None = None) -> int:
     for rel, src in sorted(files.items()):
         target = args.dest / rel
         if target.exists() and not args.force:
-            print(f"= existe déjà, conservé : {rel}")
+            print(f"= already exists, kept: {rel}")
             skipped += 1
             continue
         if src.suffix in TEXT_SUFFIXES or src.name in {"Dockerfile", ".aikido"}:
             content = substitute(render_blocks(src.read_text(encoding="utf-8"), active), values)
             leftover = sorted(set(re.findall(r"__[A-Z][A-Z_]+__", content)) - {"__PROJECT_NUMBER__"})
             if leftover:
-                raise SystemExit(f"{rel} : variables non remplacées {leftover}")
+                raise SystemExit(f"{rel}: unreplaced variables {leftover}")
             data = content.encode("utf-8")
         else:
             data = src.read_bytes()
@@ -149,10 +149,10 @@ def main(argv: list[str] | None = None) -> int:
             target.write_bytes(data)
         written += 1
 
-    print(f"\n{written} fichier(s) écrit(s), {skipped} conservé(s). Profil {args.profile}"
+    print(f"\n{written} file(s) written, {skipped} kept. Profile {args.profile}"
           f"{' + docker' if args.docker else ''}, package {args.package}.")
     if profile.get("post_commands"):
-        print("Étapes suivantes : " + " && ".join(profile["post_commands"]))  # type: ignore[arg-type]
+        print("Next steps: " + " && ".join(profile["post_commands"]))  # type: ignore[arg-type]
     return 0
 
 
