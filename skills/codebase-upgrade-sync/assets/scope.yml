@@ -1,0 +1,31 @@
+# Sync scope (fictional example) - codebase-upgrade-sync skill.
+# Written at init, read on each pass; only these paths and keywords are watched.
+repos:
+  A: { url: https://github.com/example/notes-workshop, branch: main, cursor: v1.4.2 }
+  B: { url: https://github.com/example/desk-notebook, branch: main, cursor: v0.9.0 }
+register: https://example.org/sync-register   # single link read by both projects
+trigger: release        # each release of A or B (otherwise: daily, weekly)
+
+blocks:
+  - name: API HTTP client
+    type: backend
+    A: { paths: [src/api/], keywords: [timeout, retry, 429] }
+    B: { paths: [app/net/client.ts], keywords: [timeout, retry, 429] }
+
+  - name: settings screen
+    type: frontend
+    A: { paths: [src/ui/settings/], keywords: [settings] }
+    B: { paths: [app/views/preferences/], keywords: [preferences] }
+    screens:
+      - { A: /settings, B: /preferences, state: first launch, size: 1280x800 }
+      - { A: /settings#server, B: /preferences/server, state: server unreachable, size: 1280x800 }
+
+  - name: quality and security checks
+    type: tooling
+    A: { paths: [.github/workflows/, .github/dependabot.yml], keywords: [codeql, audit, lint] }
+    B: { paths: [.github/workflows/, deny.toml], keywords: [codeql, audit, lint] }
+
+divergences:
+  - block: API HTTP client
+    finding: A calls the API from the native process, B from the web UI
+    status: to study          # to study | accepted (reason) | converge (S-xxx)

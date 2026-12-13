@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roadmap produit 2027</title>
+<meta name="claude:search" content="Timeline interactive de la roadmap annuelle d'un produit logiciel. Chaque chantier est un trait coloré par thème sur l'année, et chaque release est un repère dont la forme indique patch, minor ou major. On filtre par thème et par type de version, et un clic affiche le détail. Diagramme de Gantt, planning de versions semver.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e9ecf6);--mute:light-dark(#5b6275,#98a0b8);
+--zone:light-dark(#eef2ff,#121831);--zone2:light-dark(#f7f8fd,#0e1326);--line:light-dark(#d9deee,#252c47);
+--strip:light-dark(#1240e0,#1a3fd0);--onstrip:#ffffff;
+--A:light-dark(#1240e0,#6f8cff);--B:light-dark(#e2531f,#ff8a5c);--M:light-dark(#0b8f7d,#3fd0b8);
+--C:light-dark(#b88400,#f2c14e);--D:light-dark(#c2185b,#ff6fa5);--E:light-dark(#5b6275,#a3abc4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+header{background:var(--strip);color:var(--onstrip);padding:20px max(4vw,16px) 18px}
+header h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:8px 0 0;max-width:70ch;opacity:.92;font-size:15px}
+.kpis{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px}
+.kpis div{display:flex;align-items:baseline;gap:8px;font-size:14px}
+.kpis .num{font-size:26px;font-weight:600}
+.wrap{padding:14px max(4vw,16px) 28px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:12px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>span{font-size:13px;color:var(--mute);margin-right:2px}
+button.chip{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:0 12px;min-height:36px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+button.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+button.chip:focus-visible,.bar:focus-visible,.rel:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.board{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.tl{min-width:1040px;position:relative}
+.row{display:grid;grid-template-columns:168px minmax(0,1fr);border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.lab{padding:10px 12px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;background:var(--zone2);border-right:1px solid var(--line);position:sticky;left:0;z-index:3}
+.lab small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.trk{position:relative}
+.qbg{position:absolute;top:0;bottom:0;background:var(--zone);pointer-events:none}
+.mo{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);pointer-events:none}
+.head .trk{height:58px}
+.qn{position:absolute;top:6px;font:600 14px "Space Grotesk",sans-serif;padding-left:8px}
+.mn{position:absolute;bottom:6px;font-size:12px;color:var(--mute);padding-left:6px}
+.gate{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink);opacity:.55;pointer-events:none;z-index:1}
+.gd{position:absolute;top:26px;width:14px;height:14px;transform:translate(-50%,0) rotate(45deg);background:var(--ink);border:2px solid var(--bg);cursor:pointer;z-index:4;padding:0}
+.relrow .trk{height:76px}
+.rel{position:absolute;top:50%;transform:translate(-50%,-50%);border:0;padding:0;cursor:pointer;background:none;z-index:2;display:grid;place-items:center;width:22px;height:40px}
+.rel i{display:block;background:var(--c)}
+.rel.patch i{width:8px;height:8px;border-radius:50%;opacity:.85}
+.rel.minor i{width:15px;height:15px;border-radius:50%;background:var(--bg);border:4px solid var(--c)}
+.rel.major i{width:22px;height:22px;transform:rotate(45deg);border-radius:3px;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+.rel b{position:absolute;top:-2px;font:600 11px "Space Grotesk",sans-serif;white-space:nowrap;color:var(--ink)}
+.rel.patch b{display:none}
+.rel.minor b{top:-4px;font-size:10.5px;color:var(--mute)}.rel.minor.lo b{top:auto;bottom:-4px}
+.rel.major b{top:-14px;font-size:13px}
+.rel.dim{opacity:.12}.bar.dim{opacity:.13}
+.lane .trk{min-height:var(--h,52px)}
+.bar{position:absolute;height:34px;background:none;border:0;padding:0;color:var(--ink);font:500 12.5px Inter,sans-serif;cursor:pointer;text-align:left;z-index:2}
+.bar .t{position:absolute;top:0;left:0;white-space:nowrap;line-height:16px}
+.bar.r .t{left:auto;right:0}
+.bar .ln{position:absolute;left:0;right:0;bottom:5px;height:9px;border-radius:5px;background:var(--c)}
+.bar.cont .ln{background:repeating-linear-gradient(90deg,var(--c) 0 8px,transparent 8px 13px);opacity:.7}
+.bar .v{font:600 11px "Space Grotesk",sans-serif;color:var(--c);margin-left:5px}
+.bar.sel,.rel.sel{z-index:5}
+.bar.sel .ln{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.bar.sel .t{font-weight:600}
+.rel.sel i{outline:2px solid var(--ink);outline-offset:3px}
+.today{position:absolute;top:0;bottom:0;left:0;border-left:3px solid var(--D);z-index:1;pointer-events:none}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:7px 10px;border-radius:7px;max-width:300px;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+.below{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;margin-top:18px}
+@media(max-width:820px){.below{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--zone);border-radius:10px;padding:16px 18px}
+.panel h2{margin:0 0 4px;font-size:24px;line-height:1.1;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tag{font:600 12px Inter,sans-serif;border-radius:999px;padding:3px 10px;color:#fff;background:var(--c)}
+.tag.ol{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.panel .meta{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.panel ul{margin:6px 0 0;padding-left:18px}.panel li{margin:3px 0}
+.legend{display:grid;gap:12px;font-size:14px}
+.legend h3{margin:0 0 6px;font:600 15px "Space Grotesk",sans-serif}
+.lg{display:flex;align-items:center;gap:10px;margin:5px 0}
+.lg .rel{position:static;transform:none;--c:var(--ink);height:30px;width:30px;flex:none;cursor:default}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>2027 : 40 releases, une tous les 5 à 10 jours, et la 1.0 en septembre</h1>
+<p>On prouve d'abord la valeur (T1), on la mesure face à un groupe témoin (T2), on stabilise la 1.0 (T3), puis on va là où sont les utilisateurs (T4).</p>
+<div class="kpis" id="kpis"></div>
+</header>
+<div class="wrap">
+<div class="ctrl">
+<div class="grp" id="fTheme"><span>Thèmes</span></div>
+<div class="grp" id="fType"><span>Versions</span></div>
+</div>
+<div class="board"><div class="tl" id="tl"></div></div>
+<div class="below">
+<section class="panel" id="det" aria-live="polite"></section>
+<section class="panel legend">
+<div><h3>Types de version</h3>
+<div class="lg"><span class="rel major" style="--c:var(--ink)"><i></i></span>Major : rupture assumée (la 1.0)</div>
+<div class="lg"><span class="rel minor" style="--c:var(--ink)"><i></i></span>Minor : une nouvelle fonction</div>
+<div class="lg"><span class="rel patch" style="--c:var(--ink)"><i></i></span>Patch : correctif, ménage, mise à jour</div></div>
+<div><h3>Lecture</h3>Une barre est un chantier. Elle se termine sur la release qui le livre, dont la version suit son nom. Une barre en pointillés est un chantier sans release propre. Les losanges noirs sont les jalons.</div>
+</section>
+</div>
+<p class="note">Exemple fictif. Les dates et les numéros de version sont une proposition de cadence, pas des engagements.</p>
+</div>
+<div id="tip" role="tooltip"></div>
+<script>
+/* Gabarit du skill product-roadmap. Données d'exemple fictives et neutres.
+   À remplacer : le titre et le chapeau (header), puis les tableaux ci-dessous.
+   TH : thèmes (clé → [nom, sous-titre]) ; une variable CSS --<clé> par thème dans :root.
+   R  : releases [date ISO, version, thème, ce qu'elle livre] ; type déduit de la version
+        (x.0.0 au-delà de 0 → major, x.y.0 → minor, sinon patch).
+   C  : chantiers [thème, nom, début, fin, version qui le livre ou null, détail].
+   G  : jalons [date, nom, critère].  Q : trimestres.  T0/T1 : bornes de l'année.
+   L'écart de la première release se compte depuis la veille de T0 (« 2026-12-31 » à remplacer). */
+{
+const TH={A:["Mesure de la valeur","métrique, témoins, bilan"],B:["Expérience produit","parcours, fonctions"],M:["Composant cœur","moteur, API, modèle"],C:["Distribution et intégration","plateformes, entreprise"],D:["Fiabilité et 1.0","données, stabilité"],E:["Hygiène du code","ménage, CodeGraph"]};
+const TY={patch:"Patch",minor:"Minor",major:"Major"};
+const W={A:"Mesure : ",B:"Fonction : ",M:"Composant : ",C:"Distribution : ",D:"Fiabilité : ",E:"Ménage et correctifs"};
+const R=[
+["2027-01-08","0.6.0","B","Fonction déjà prête en fin d'année précédente"],
+["2027-01-15","0.6.1","E",""],["2027-01-24","0.7.0","B","Extension de la fonction principale"],
+["2027-02-02","0.7.1","E",""],["2027-02-11","0.7.2","E",""],
+["2027-02-20","0.8.0","M","Données du composant regroupées en notions stables"],
+["2027-03-02","0.8.1","A","Bilan public de la mesure précédente"],
+["2027-03-11","0.9.0","A","Groupe témoin tiré au sort et agrégation des exports"],
+["2027-03-20","0.9.1","M","Banc d'essai représentatif des vrais usages"],
+["2027-03-29","0.9.2","E",""],
+["2027-04-07","0.10.0","C","Paquet déployable par une DSI, réglages imposés"],
+["2027-04-15","0.10.1","E",""],
+["2027-04-24","0.11.0","C","Nouvelle plateforme"],
+["2027-05-03","0.11.1","E",""],
+["2027-05-11","0.12.0","B","Interventions déclenchées par événement"],
+["2027-05-20","0.13.0","M","Le composant signale aussi les réussites, pas seulement les erreurs"],
+["2027-05-29","0.13.1","M","Vérification automatique des contenus du produit"],
+["2027-06-08","0.14.0","A","Effet visible par l'utilisateur dans le produit"],
+["2027-06-17","0.14.1","E",""],["2027-06-26","0.14.2","E",""],
+["2027-07-06","0.15.0","B","Couverture élargie à un nouveau cas"],
+["2027-07-15","0.15.1","E",""],
+["2027-07-24","0.16.0","M","Second levier du composant"],
+["2027-08-02","0.16.1","E",""],["2027-08-12","0.16.2","E",""],
+["2027-08-22","0.17.0","D","Format des données figé, migrations testées"],
+["2027-08-31","0.17.1","E",""],
+["2027-09-09","1.0.0","D","Version 1.0 : données stables, mises à jour garanties, API du composant publiée"],
+["2027-09-17","1.0.1","D","Correctifs de la 1.0"],
+["2027-09-26","1.0.2","E",""],
+["2027-10-05","1.1.0","C","Accès rapide depuis le système"],
+["2027-10-14","1.1.1","E",""],
+["2027-10-23","1.2.0","M","Explications structurées fournies par le composant"],
+["2027-11-01","1.2.1","E",""],
+["2027-11-10","1.3.0","C","Intégration dans les applications tierces autorisées"],
+["2027-11-19","1.3.1","E",""],
+["2027-11-28","1.4.0","C","Liste des intégrations imposable par la DSI"],
+["2027-12-07","1.4.1","E",""],
+["2027-12-16","1.5.0","B","Détail à la demande, jamais imposé"],
+["2027-12-23","1.5.1","A","Bilan annuel de la valeur, roadmap de l'année suivante"]
+].map(([d,v,t,w])=>({d,v,t,w:w||W.E,ty:/^[1-9]\d*\.0\.0$/.test(v)?"major":v.endsWith(".0")?"minor":"patch"}));
+const C=[
+["A","Fin de la mesure en cours","2027-01-01","2027-02-15",null,"Les participants utilisent le produit puis transmettent leur export anonyme."],
+["A","Bilan de la mesure","2027-02-05","2027-03-02","0.8.1","Métrique de valeur avant et après, publiée avec ses limites."],
+["A","Témoins et agrégation","2027-02-20","2027-03-11","0.9.0","Une partie des cas est traitée plus tard, par tirage : un vrai essai."],
+["A","Seconde mesure avec témoins","2027-04-12","2027-06-20",null,"Jalon : écart mesuré avec le groupe témoin."],
+["A","Effet dans le produit","2027-05-22","2027-06-08","0.14.0","L'utilisateur voit sa propre tendance."],
+["A","Bilan annuel","2027-12-01","2027-12-23","1.5.1","Effet mesuré sur l'année."],
+["B","Fonction prête","2027-01-01","2027-01-08","0.6.0","Lot déjà construit l'année précédente."],
+["B","Extension principale","2027-01-08","2027-01-24","0.7.0","Davantage de cas couverts."],
+["B","Interventions par événement","2027-04-15","2027-05-11","0.12.0","Une réponse propre à chaque événement."],
+["B","Nouveau cas couvert","2027-06-10","2027-07-06","0.15.0","Demande un appui du composant cœur."],
+["B","Détail à la demande","2027-11-25","2027-12-16","1.5.0","Sans ralentir le geste principal."],
+["M","Notions stables","2027-01-20","2027-02-20","0.8.0","Le suivi survit aux changements internes du composant."],
+["M","Banc d'essai réaliste","2027-02-20","2027-03-20","0.9.1","Corpus écrit à la main, sans donnée réelle d'utilisateur."],
+["M","Signaler les réussites","2027-03-25","2027-05-20","0.13.0","Le levier qui débloque les autres."],
+["M","Contenus vérifiés","2027-05-20","2027-05-29","0.13.1","Une commande valide chaque contenu."],
+["M","Second levier","2027-06-15","2027-07-24","0.16.0","Étend le premier levier."],
+["M","Composant 1.0","2027-08-10","2027-09-09","1.0.0","API stable et publiée."],
+["M","Explications structurées","2027-09-20","2027-10-23","1.2.0","Champs séparés du message, rien de privé journalisé."],
+["C","Déploiement en entreprise","2027-03-10","2027-04-07","0.10.0","Installation silencieuse, réglages imposés par stratégie de groupe."],
+["C","Nouvelle plateforme","2027-04-05","2027-04-24","0.11.0","Paquet, guide de premier lancement, CI multi-plateforme."],
+["C","Maquette de l'intégration","2027-07-01","2027-09-30",null,"Choix technique par application tierce."],
+["C","Accès rapide","2027-09-15","2027-10-05","1.1.0","Raccourci global."],
+["C","Intégrations tierces","2027-10-05","2027-11-10","1.3.0","Un interrupteur par application ; vie privée par conception."],
+["C","Liste imposée par la DSI","2027-11-10","2027-11-28","1.4.0","Liste des applications autorisées par stratégie de groupe."],
+["D","Format des données figé","2027-07-15","2027-08-22","0.17.0","Migrations testées depuis les versions publiées."],
+["D","Stabilisation 1.0","2027-08-22","2027-09-09","1.0.0","Jalon : version 1.0 publiée."],
+["E","CodeGraph et budget de lignes à chaque lot","2027-01-01","2027-12-31",null,"Code sans appel retiré ou justifié ; écart de lignes par zone dans chaque PR ; un lot sur quatre de ménage."]
+].map(([t,n,s,e,v,w])=>({t,n,s,e,v,w}));
+const G=[["2027-03-31","Jalon T1","Bilan de la mesure publié, cibles chiffrées confirmées."],["2027-06-30","Jalon T2","Écart avec le groupe témoin au niveau de la cible. Sinon, le T3 revoit les leviers avant la 1.0."],["2027-09-09","Jalon T3","Version 1.0 publiée."]];
+const Q=[["T1","2027-01-01","2027-04-01"],["T2","2027-04-01","2027-07-01"],["T3","2027-07-01","2027-10-01"],["T4","2027-10-01","2028-01-01"]];
+const MO=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const T0=pd("2027-01-01"),T1=pd("2028-01-01");
+const X=s=>(pd(s)-T0)/(T1-T0)*100;
+const fd=s=>{const t=pd(s);return t.getDate()+" "+MO[t.getMonth()]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const relOf=v=>R.find(r=>r.v===v);
+const on={th:new Set(Object.keys(TH)),ty:new Set(Object.keys(TY))};
+let sel={k:"r",v:"0.6.0"};
+const bg=()=>Q.map((q,i)=>i%2?"":`<div class="qbg" style="left:${X(q[1])}%;width:${X(q[2])-X(q[1])}%"></div>`).join("")+MO.map((m,i)=>`<div class="mo" style="left:${i/12*100}%"></div>`).join("")+G.map(g=>`<div class="gate" style="left:${X(g[0])}%"></div>`).join("");
+function lanes(t){const L=[];for(const c of C.filter(c=>c.t===t)){const lw=((c.n.length+(c.v?7:0))*6.8+12)/870*100;c.r=X(c.s)+lw>100;const a=c.r?Math.min(X(c.s),X(c.e)-lw):X(c.s),z=Math.max(X(c.e),X(c.s)+lw);let k=L.findIndex(e=>e<=a+0.01);if(k<0){k=L.length;L.push(0)}L[k]=z+0.6;c.k=k}return L.length}
+function build(){
+let h=`<div class="row head"><div class="lab">2027</div><div class="trk">${bg()}${Q.map(q=>`<div class="qn" style="left:${X(q[1])}%">${q[0]}</div>`).join("")}${MO.map((m,i)=>`<div class="mn" style="left:${i/12*100}%">${m}</div>`).join("")}${G.map((g,i)=>`<button class="gd" data-g="${i}" style="left:${X(g[0])}%" aria-label="${esc(g[1]+" : "+g[2])}"></button>`).join("")}</div></div>`;
+h+=`<div class="row relrow"><div class="lab"><span>Releases<small>${R.length} versions</small></span></div><div class="trk">${bg()}${R.map((r,i)=>`<button class="rel ${r.ty}${r.ty==="minor"&&R.filter((q,j)=>j<i&&q.ty==="minor").length%2?" lo":""}" data-r="${r.v}" style="left:${X(r.d)}%;--c:var(--${r.t})" aria-label="${esc("Version "+r.v+", "+TY[r.ty]+", "+fd(r.d))}"><i></i><b>${r.ty==="patch"?"":r.v}</b></button>`).join("")}</div></div>`;
+for(const t of Object.keys(TH)){const n=lanes(t);
+h+=`<div class="row lane" data-t="${t}"><div class="lab"><span class="sw" style="background:var(--${t})"></span><span>${TH[t][0]}<small>${TH[t][1]}</small></span></div><div class="trk" style="--h:${n*40+16}px">${bg()}${C.filter(c=>c.t===t).map((c,i)=>{const r=c.v&&relOf(c.v);return `<button class="bar${c.v?"":" cont"}${c.r?" r":""}" data-c="${C.indexOf(c)}" style="left:${X(c.s)}%;width:calc(${X(c.e)-X(c.s)}% - 2px);top:${8+c.k*40}px;--c:var(--${t})" aria-label="${esc(c.n+(c.v?", livré en "+c.v:""))}"><span class="t">${esc(c.n)}${c.v?`<span class="v">${c.v}</span>`:""}</span><span class="ln"></span></button>`}).join("")}</div></div>`}
+document.getElementById("tl").innerHTML=h;
+}
+function filt(){
+for(const b of document.querySelectorAll(".rel[data-r]")){const r=relOf(b.dataset.r);b.classList.toggle("dim",!(on.th.has(r.t)&&on.ty.has(r.ty)))}
+for(const b of document.querySelectorAll(".bar")){const c=C[b.dataset.c],r=c.v&&relOf(c.v);b.classList.toggle("dim",!on.th.has(c.t)||(r&&!on.ty.has(r.ty))||(!r&&on.ty.size<3))}
+for(const l of document.querySelectorAll(".lane"))l.style.display=on.th.has(l.dataset.t)?"":"none";
+}
+function show(){
+for(const e of document.querySelectorAll(".sel"))e.classList.remove("sel");
+const d=document.getElementById("det");
+if(sel.k==="r"){const r=relOf(sel.v),cs=C.filter(c=>c.v===r.v);document.querySelector(`.rel[data-r="${r.v}"]`)?.classList.add("sel");cs.forEach(c=>document.querySelector(`.bar[data-c="${C.indexOf(c)}"]`)?.classList.add("sel"));
+const i=R.indexOf(r),gap=Math.round((pd(r.d)-(i?pd(R[i-1].d):pd("2026-12-31")))/864e5);
+d.innerHTML=`<h2>Version ${r.v}<span class="tag" style="--c:var(--${r.t})">${TH[r.t][0]}</span><span class="tag ol">${TY[r.ty]}</span></h2><div class="meta">${fd(r.d)} 2027 · ${gap} jours après la précédente</div><div>${esc(r.w)}</div>${cs.length?`<ul>${cs.map(c=>`<li><b>${esc(c.n)}</b> : ${esc(c.w)}</li>`).join("")}</ul>`:""}`}
+else if(sel.k==="c"){const c=C[sel.v],r=c.v&&relOf(c.v);document.querySelector(`.bar[data-c="${sel.v}"]`)?.classList.add("sel");if(r)document.querySelector(`.rel[data-r="${r.v}"]`)?.classList.add("sel");
+d.innerHTML=`<h2>${esc(c.n)}<span class="tag" style="--c:var(--${c.t})">${TH[c.t][0]}</span>${r?`<span class="tag ol">${r.v} · ${TY[r.ty]}</span>`:""}</h2><div class="meta">Du ${fd(c.s)} au ${fd(c.e)} 2027${r?" · livré le "+fd(r.d):" · sans release propre"}</div><div>${esc(c.w)}</div>${r?`<ul><li>Release ${r.v} : ${esc(r.w)}</li></ul>`:""}`}
+else{const g=G[sel.v];d.innerHTML=`<h2>${g[1]}<span class="tag ol">${fd(g[0])}</span></h2><div>${esc(g[2])}</div>`}
+}
+function chips(){
+const ft=document.getElementById("fTheme"),fy=document.getElementById("fType");
+ft.insertAdjacentHTML("beforeend",Object.keys(TH).map(t=>`<button class="chip" id="th-${t}" data-th="${t}" aria-pressed="true"><span class="sw" style="background:var(--${t})"></span>${TH[t][0]}</button>`).join(""));
+fy.insertAdjacentHTML("beforeend",Object.keys(TY).map(t=>`<button class="chip" id="ty-${t}" data-ty="${t}" aria-pressed="true">${TY[t]} <span style="color:var(--mute)">${R.filter(r=>r.ty===t).length}</span></button>`).join(""));
+}
+const cnt=t=>R.filter(r=>r.ty===t).length;
+let mx=0;R.forEach((r,i)=>{const g=Math.round((pd(r.d)-(i?pd(R[i-1].d):pd("2026-12-31")))/864e5);if(g>mx)mx=g});
+document.getElementById("kpis").innerHTML=[[R.length,"releases"],[cnt("minor"),"minor"],[cnt("patch"),"patch"],[cnt("major"),"major"],[mx+" j","d'écart au plus"]].map(([n,l])=>`<div><span class="num">${n}</span>${l}</div>`).join("");
+chips();build();filt();show();
+const tip=document.getElementById("tip");
+document.addEventListener("click",e=>{
+const b=e.target.closest("[data-r],[data-c],[data-g],[data-th],[data-ty]");if(!b)return;
+if(b.dataset.th||b.dataset.ty){const[s,k]=b.dataset.th?[on.th,b.dataset.th]:[on.ty,b.dataset.ty];if(s.has(k)){if(s.size>1)s.delete(k)}else s.add(k);b.setAttribute("aria-pressed",s.has(k));filt();return}
+sel=b.dataset.r?{k:"r",v:b.dataset.r}:b.dataset.c?{k:"c",v:+b.dataset.c}:{k:"g",v:+b.dataset.g};show();
+});
+document.addEventListener("pointerover",e=>{const b=e.target.closest("[data-r],[data-c],[data-g]");if(!b){tip.classList.remove("on");return}
+let t="";if(b.dataset.r){const r=relOf(b.dataset.r);t=`<b>${r.v}</b> · ${TY[r.ty]} · ${fd(r.d)}<br>${esc(r.w)}`}else if(b.dataset.c){const c=C[b.dataset.c];t=`<b>${esc(c.n)}</b><br>${fd(c.s)} → ${fd(c.e)}${c.v?" · "+c.v:""}`}else{const g=G[b.dataset.g];t=`<b>${g[1]}</b><br>${esc(g[2])}`}
+tip.innerHTML=t;tip.classList.add("on")});
+document.addEventListener("pointermove",e=>{if(!tip.classList.contains("on"))return;const w=tip.offsetWidth,x=Math.min(e.clientX+14,innerWidth-w-8);tip.style.left=x+"px";tip.style.top=(e.clientY+16)+"px"});
+document.addEventListener("pointerleave",()=>tip.classList.remove("on"));
+}
+</script>
+</body>
+</html>
