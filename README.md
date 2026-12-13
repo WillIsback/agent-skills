@@ -1,49 +1,50 @@
 # agent-skills
 
-Skills d'agent au format [Agent Skills](https://agentskills.io) (`SKILL.md` + frontmatter YAML),
-utilisables avec Claude Code, opencode et tout agent compatible.
+Agent skills in the [Agent Skills](https://agentskills.io) format (`SKILL.md` + YAML frontmatter),
+usable with Claude Code, opencode and any compatible agent. Skills are written in English; the
+agent replies and writes deliverables in the user's language.
 
 | Skill | Description |
 |---|---|
-| [`semver-batch-workflow`](skills/semver-batch-workflow/SKILL.md) | Workflow Git/GitHub par lots de version semver : epics et issues typées (sous-issues), board kanban GitHub Projects, ordre patch → minor → major, branche de lot et sous-branches par issue, PR unique vers `main`, preflight conditionnel, gates CI optimisées en temps, release automatique avec bump. |
-| [`semver-repo-setup`](skills/semver-repo-setup/SKILL.md) | Mise en place de bout en bout d'un dépôt avec ce workflow : génération de l'outillage (profil `python-uv`, option Docker), dépôt et réglages GitHub, protection de `main`, Project kanban, backlog epics → user stories en lots datés. |
-| [`agent-team`](skills/agent-team/SKILL.md) | Équipe de sessions d'agents sur un même projet (orchestrateur, builder, testeur) : rôles, format des messages et accusés de réception, rédacteur unique, frontières de permission, escalade vers l'humain, délégation des vérifications (🤖/👤). Le projet fournit un fichier de rôle par session. |
-| [`secops-swarm`](skills/secops-swarm/SKILL.md) | Audit de sécurité offensif d'une application **autorisée**, mené par un swarm d'agents piloté par un Chef SecOps : porte d'autorisation, reconnaissance puis attaque répartie par axes (OWASP : authn/authz, injection, secrets, config, dépendances, logique métier), consolidation et compte rendu à l'humain, puis transmission des findings à un agent Juriste qui rédige le rapport circonstancié. S'appuie sur `agent-team`. |
-| [`oc-project`](skills/oc-project/SKILL.md) | Orchestration d'un projet OpenClassrooms (parcours AIE ou DIA) : cadrage depuis les PDF du projet (mission, livrables et soutenance, fiche d'auto-évaluation), matrice d'objectifs et répartition 👤/🤖, dépôt et kanban via `semver-repo-setup`, session de specs (ADR, schémas Mermaid), livraison lot par lot via `semver-batch-workflow` avec oral blanc obligatoire avant chaque fusion, répétition générale de la soutenance. |
-| [`oc-oral-blanc`](skills/oc-oral-blanc/SKILL.md) | Oral blanc de soutenance : l'agent joue l'évaluateur, pose des questions ancrées dans le code et les décisions du projet, évalue sans complaisance, bascule en mode apprentissage (explications, exercices) et valide la porte de fusion (`oc-gate`) seulement quand tout est maîtrisé. |
-| [`beta-metrics`](skills/beta-metrics/SKILL.md) | Cadrage d'une bêta de test centrée sur la promesse de valeur : reformuler la promesse en une phrase falsifiable, séparer l'éprouvé du jamais vérifié, trouver LA métrique (comportement observable mesuré avant l'intervention, rapporté à un volume) en écartant les fausses métriques, mesure avant/après avec groupe de comparaison au même seuil, export anonyme sans aucun contenu (vie privée par conception, test de garde) et outil d'agrégation, page de transparence pour décideur et testeur, engagement à publier un résultat décevant. S'appuie sur `semver-batch-workflow` et `agent-team`. |
-| [`product-roadmap`](skills/product-roadmap/SKILL.md) | Roadmap annuelle d'un produit pilotée par sa valeur : état des lieux depuis les dépôts, une métrique de valeur comparée à des témoins et des objectifs chiffrés à valider, cinq thèmes, volet de valeur détaillé par composant, epics du propriétaire, cadence de release de 5 à 10 jours et maîtrise de la taille du code (CodeGraph, budget de lignes), plan de versions patch / minor / major avec jalons, questions avant de figer. Livrable principal : une timeline interactive (gabarit fourni). S'appuie sur `beta-metrics` et `semver-batch-workflow`. |
-| [`codebase-reduction`](skills/codebase-reduction/SKILL.md) | Chantier de réduction de codebase : mesure des lignes par zone, code mort, deprecated ou appelé seulement par les tests (CodeGraph, knip, compilateur Rust), tri des faux positifs connus, user stories chiffrées à comportement inchangé ; mode dry (rapport seul) ou réel (dans le lot). S'appuie sur `semver-batch-workflow` (§4 ter). |
-| [`codebase-upgrade-sync`](skills/codebase-upgrade-sync/SKILL.md) | Synchronisation d'upgrades entre deux codebases proches : init ou reset avec l'utilisateur (briques décrites en langage naturel, reformulées puis enquête ciblée par chemins et mots-clés ; sinon scan global borné), surveillance silencieuse du seul périmètre (passage à chaque release filtré par fichiers, diffs backend, captures des écrans équivalents, CI qualité et sécurité alignée sur la meilleure des deux, étude comparative ou écart assumé), skill rédigé en anglais, suggestions datées et numérotées dans un registre versionné lisible par les deux projets. |
+| [`semver-batch-workflow`](skills/semver-batch-workflow/SKILL.md) | Git/GitHub workflow in semver version batches: epics and typed issues (sub-issues), GitHub Projects kanban board, patch → minor → major order, batch branch and one sub-branch per issue, a single PR to `main`, conditional preflight, time-optimized CI gates, automatic release with bump. |
+| [`semver-repo-setup`](skills/semver-repo-setup/SKILL.md) | End-to-end setup of a repository with this workflow: tooling generation (`python-uv` profile, Docker option), GitHub repository and settings, `main` protection, kanban Project, backlog of epics → user stories in dated batches. |
+| [`agent-team`](skills/agent-team/SKILL.md) | A team of agent sessions on one project (orchestrator, builder, tester): roles, message and acknowledgment format, single writer, permission boundaries, escalation to the human, delegated checks (🤖/👤). The project provides one role file per session. |
+| [`secops-swarm`](skills/secops-swarm/SKILL.md) | Offensive security audit of an **authorized** application by a swarm of agents led by a SecOps Lead: authorization gate, reconnaissance then attack split by axis (OWASP: authn/authz, injection, secrets, config, dependencies, business logic), consolidation and debrief to the human, then findings handed to a Lawyer agent who writes the detailed report. Builds on `agent-team`. |
+| [`oc-project`](skills/oc-project/SKILL.md) | Orchestration of an OpenClassrooms project (AIE or DIA track): framing from the project PDFs (mission, deliverables and defense, self-assessment sheet), objectives matrix and 👤/🤖 split, repository and kanban via `semver-repo-setup`, specs session (ADRs, Mermaid diagrams), batch-by-batch delivery via `semver-batch-workflow` with a mandatory mock defense before each merge, full defense rehearsal. |
+| [`oc-oral-blanc`](skills/oc-oral-blanc/SKILL.md) | Mock defense (oral blanc): the agent plays the evaluator, asks questions grounded in the project's code and decisions, grades without indulgence, switches to learning mode (explanations, exercises) and opens the merge gate (`oc-gate`) only once everything is mastered. |
+| [`beta-metrics`](skills/beta-metrics/SKILL.md) | Framing a test beta around the value promise: restate the promise as one falsifiable sentence, separate what is proven from what was never checked, find THE metric (an observable behavior measured before the intervention, relative to a volume) and discard false metrics, before/after measurement with a comparison group at the same threshold, anonymous export with no content (privacy by design, guard test) and an aggregation tool, transparency page for decision maker and tester, commitment to publish a disappointing result. Builds on `semver-batch-workflow` and `agent-team`. |
+| [`product-roadmap`](skills/product-roadmap/SKILL.md) | Yearly product roadmap driven by its value: current state from the repositories, one value metric compared with controls and numeric targets to validate, five themes, a detailed value section per component, owner epics, 5 to 10 day release cadence and code size control (CodeGraph, line budget), patch / minor / major version plan with milestones, questions before freezing. Main deliverable: an interactive timeline (template provided). Builds on `beta-metrics` and `semver-batch-workflow`. |
+| [`codebase-reduction`](skills/codebase-reduction/SKILL.md) | Codebase reduction effort: lines per area, dead code, deprecated code or code called only by tests (CodeGraph, knip, Rust compiler), triage of known false positives, quantified user stories with unchanged behavior; dry mode (report only) or real mode (in the batch). Builds on `semver-batch-workflow` (§4 ter). |
+| [`codebase-upgrade-sync`](skills/codebase-upgrade-sync/SKILL.md) | Upgrade sync between two similar codebases: init or reset with the user (building blocks described in plain language, restated, then a targeted search by paths and keywords; otherwise a bounded global scan), silent watch of the scope only (a pass at each release filtered by files, backend diffs, screenshots of equivalent screens, quality and security CI aligned on the better of the two, comparative study or accepted gap), dated and numbered suggestions in a versioned register both projects can read. |
 
-## Démarrer un nouveau projet
+## Start a new project
 
 ```bash
-npx skills add WillIsback/agent-skills -g --all     # une fois par machine (tous les skills, tous les agents)
+npx skills add WillIsback/agent-skills -g --all     # once per machine (all skills, all agents)
 ```
 
-Puis, dans le dossier du projet, demander à l'agent (Claude Code, opencode…) :
+Then, in the project folder, ask the agent (Claude Code, opencode…):
 
-> Prépare ce dépôt avec mon workflow semver. Brief : …
+> Set up this repository with my semver workflow. Brief: …
 
 ## Installation
 
-### Tous agents (CLI `skills`)
+### All agents (`skills` CLI)
 
 ```bash
 npx skills add WillIsback/agent-skills
 ```
 
-### Claude Code (marketplace de plugins)
+### Claude Code (plugin marketplace)
 
-Les dix skills sont regroupés dans un plugin unique `willisback-skills` : une seule
-installation les embarque tous (ils restent chargés à la demande, selon leur description).
+The ten skills ship in a single `willisback-skills` plugin: one install brings them all
+(each still loads on demand, based on its description).
 
 ```text
 /plugin install willisback-skills --marketplace WillIsback/agent-skills
 ```
 
-En deux étapes (Claude Code < 2.1.275) :
+In two steps (Claude Code < 2.1.275):
 
 ```text
 /plugin marketplace add WillIsback/agent-skills
@@ -52,41 +53,41 @@ En deux étapes (Claude Code < 2.1.275) :
 
 ### Claude plugin directory
 
-Le dossier [`directory/`](directory/) est un plugin à part, limité aux **3 skills autonomes
-100 % Markdown** (`semver-batch-workflow`, `agent-team`, `secops-swarm`), publiable au
-[Claude plugin directory](https://claude.ai/directory) sans statut d'organisation vérifiée.
-`semver-repo-setup` (scripts/gabarits) et la paire `oc-project` + `oc-oral-blanc` ne sont
-acceptés que d'une organisation **Vérifiée** ; ils rejoindront le listing après vérification.
+The [`directory/`](directory/) folder is a separate plugin, limited to the **3 standalone,
+100 % Markdown skills** (`semver-batch-workflow`, `agent-team`, `secops-swarm`), publishable on the
+[Claude plugin directory](https://claude.ai/directory) without verified organization status.
+`semver-repo-setup` (scripts/templates) and the `oc-project` + `oc-oral-blanc` pair are only
+accepted from a **Verified** organization; they will join the listing after verification.
 
-Pour soumettre : `claude.ai/directory/manage` → **Submit new** → **Plugin bundle** → dépôt
-`WillIsback/agent-skills`, *Plugin path* = `directory`. Le test `tests/test_directory_sync.sh`
-garantit que les `SKILL.md` de `directory/` restent des copies conformes de ceux de `skills/`.
+To submit: `claude.ai/directory/manage` → **Submit new** → **Plugin bundle** → repository
+`WillIsback/agent-skills`, *Plugin path* = `directory`. The `tests/test_directory_sync.sh` test
+ensures the `SKILL.md` files in `directory/` stay exact copies of those in `skills/`.
 
-### Manuel
+### Manual
 
-Copier `skills/<nom>/` dans `~/.agents/skills/` (opencode, agents génériques)
-ou `~/.claude/skills/` (Claude Code).
+Copy `skills/<name>/` into `~/.agents/skills/` (opencode, generic agents)
+or `~/.claude/skills/` (Claude Code).
 
-## Hooks de oc-project (Claude Code)
+## oc-project hooks (Claude Code)
 
-`oc-project` fournit deux hooks : un déclencheur (« OC » en majuscules et isolé, ou
-« openclassroom(s) » → invoquer le skill) et une porte qui refuse `gh pr merge` sur une PR
-de lot ou de specs tant que l'oral blanc n'est pas validé pour son SHA de tête. Après
-installation des skills, lancer le script depuis le dossier où `oc-project` est installé :
+`oc-project` provides two hooks: a trigger ("OC" in capitals and standalone, or
+"openclassroom(s)" → invoke the skill) and a gate that refuses `gh pr merge` on a batch or
+specs PR until the mock defense is validated for its head SHA. After installing the skills,
+run the script from the folder where `oc-project` is installed:
 
 ```bash
-~/.agents/skills/oc-project/scripts/install-hooks.sh   # idempotent, sauvegarde settings.json
+~/.agents/skills/oc-project/scripts/install-hooks.sh   # idempotent, backs up settings.json
 ```
 
-Les skills fonctionnent aussi sans hooks (autres agents) : la règle de porte est écrite
-dans leurs instructions.
+The skills also work without hooks (other agents): the gate rule is written in their
+instructions.
 
 ## Tests
 
 ```bash
-bash tests/run.sh   # hooks, installation, structure de tous les skills
+bash tests/run.sh   # hooks, installation, structure of every skill
 ```
 
-## Licence
+## License
 
 MIT

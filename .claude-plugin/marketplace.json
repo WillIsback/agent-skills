@@ -5,14 +5,14 @@
     "url": "https://github.com/WillIsback"
   },
   "metadata": {
-    "description": "Skills d'agent de WillIsback, portables entre Claude Code, opencode et autres agents compatibles Agent Skills.",
+    "description": "WillIsback's agent skills, portable across Claude Code, opencode and other Agent Skills compatible agents.",
     "version": "0.1.0"
   },
   "plugins": [
     {
       "name": "willisback-skills",
       "source": "./",
-      "description": "Skills d'agent de WillIsback : workflow par lots semver, mise en place de dépôt, équipe d'agents (orchestrateur/builder/testeur), swarm d'audit de sécurité SecOps avec rapport juridique, orchestration de projets OpenClassrooms et oral blanc de soutenance, cadrage d'une bêta de test centrée sur la promesse de valeur, roadmap annuelle pilotée par la valeur avec timeline interactive, réduction de codebase, synchronisation d'upgrades entre deux codebases. Les dix skills sont embarqués dans skills/."
+      "description": "WillIsback's agent skills: semver batch workflow, repository setup, agent team (orchestrator/builder/tester), SecOps security audit swarm with a legal report, OpenClassrooms project orchestration and mock defense, test beta framed around the value promise, value-driven yearly roadmap with an interactive timeline, codebase reduction, upgrade sync between two codebases. All ten skills ship in skills/."
     }
   ]
 }
